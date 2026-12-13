@@ -3,9 +3,9 @@
 // The game shuffles left/right automatically. Add or remove lines to change the number of questions.
 const QUESTIONS = [
   { correct: "assets/q1_right.jpg", other: "assets/q1_left.jpg" },
-  { correct: "assets/q2_right.jpg", other: "assets/q2_left.PNG" },
-  { correct: "assets/q3_right.PNG", other: "assets/q3_left.jpg" },
+  { correct: "assets/q2_right.jpg", other: "assets/q2_left.png" },
+  { correct: "assets/q3_right.png", other: "assets/q3_left.jpg" },
   { correct: "assets/q4_right.jpg", other: "assets/q4_left.jpg" },
-  { correct: "assets/q5_right.PNG", other: "assets/q5_left.jpg" },
-  { correct: "assets/q6_right.PNG", other: "assets/q6_left.jpg" },
+  { correct: "assets/q5_right.png", other: "assets/q5_left.jpg" },
+  { correct: "assets/q6_right.png", other: "assets/q6_left.jpg" },
 ];

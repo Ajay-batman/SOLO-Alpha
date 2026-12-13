@@ -2,10 +2,10 @@
 // or point to a new file here. "correct" = picture that starts with G, "other" = the wrong one.
 // The game shuffles left/right automatically. Add or remove lines to change the number of questions.
 const QUESTIONS = [
-  { correct: "assets/q1_right.jpg", other: "assets/q1_left.PNG" },
-  { correct: "assets/q2_right.jpg", other: "assets/q2_left.PNG" },
-  { correct: "assets/q3_right.jpg", other: "assets/q3_left.PNG" },
-  { correct: "assets/q4_right.PNG", other: "assets/q4_left.PNG" },
-  { correct: "assets/q5_right.PNG", other: "assets/q5_left.PNG" },
-  { correct: "assets/q6_right.jpg", other: "assets/q6_left.PNG" },
+  { correct: "assets/q1_right.jpg", other: "assets/q1_left.png" },
+  { correct: "assets/q2_right.jpg", other: "assets/q2_left.png" },
+  { correct: "assets/q3_right.jpg", other: "assets/q3_left.png" },
+  { correct: "assets/q4_right.png", other: "assets/q4_left.png" },
+  { correct: "assets/q5_right.png", other: "assets/q5_left.png" },
+  { correct: "assets/q6_right.jpg", other: "assets/q6_left.png" },
 ];

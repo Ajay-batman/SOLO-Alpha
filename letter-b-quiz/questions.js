@@ -5,7 +5,7 @@ const QUESTIONS = [
   { correct: "assets/q1_right.jpg", other: "assets/q1_left.jpg" },
   { correct: "assets/q2_right.jpg", other: "assets/q2_left.jpg" },
   { correct: "assets/q3_right.jpg", other: "assets/q3_left.jpg" },
-  { correct: "assets/q4_right.PNG", other: "assets/q4_left.jpg" },
-  { correct: "assets/q5_right.PNG", other: "assets/q5_left.jpg" },
-  { correct: "assets/q6_right.PNG", other: "assets/q6_left.jpg" },
+  { correct: "assets/q4_right.png", other: "assets/q4_left.jpg" },
+  { correct: "assets/q5_right.png", other: "assets/q5_left.jpg" },
+  { correct: "assets/q6_right.png", other: "assets/q6_left.jpg" },
 ];
