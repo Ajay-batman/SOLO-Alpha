@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLO Tear Ticket Transition Preview</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" />
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --purple: #9a3fa3;
+      --purple-dark: #6e2a7a;
+      --cream: #f6e8e8;
+      --tt-w: 460px;
+      --tt-h: 250px;
+      --tt-stub: 150px;
+      --tt-bg: #27272a;
+      --tt-stub-bg: #18181b;
+      --tt-ink: #f5f5f5;
+      --tt-edge: rgba(255, 255, 255, 0.18);
+      --tt-edge-w: 1.5;
+      --tt-body-w: 310px;
+      --tt-body-h: 250px;
+      --tt-inset: 8px;
+      --tt-span: 0.78;
+      --tt-art-radius: 10px;
+      --tt-fit: 1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nunito", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, #b46bc0 0%, #a7c9e3 50%, var(--cream) 100%);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    /* ---------- Ticket Entry Layer ---------- */
+    .entry-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 24px;
+      z-index: 10;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .entry-screen.is-leaving {
+      opacity: 0;
+      transform: translateY(-28px) scale(0.96);
+      pointer-events: none;
+    }
+
+    .entry-hint {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--purple-dark);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 5px 0 rgba(110, 42, 122, 0.18);
+      letter-spacing: 0.01em;
+    }
+
+    /* ---------- TearTicket Styles ---------- */
+    .tear-ticket {
+      position: relative;
+      width: min(var(--tt-w), 100%);
+      color: var(--tt-ink);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      filter: drop-shadow(0 18px 28px rgba(40, 12, 56, 0.32));
+    }
+
+    .tear-ticket__stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--tt-w);
+      height: var(--tt-h);
+      transform: scale(var(--tt-fit));
+      transform-origin: top left;
+      transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tear-ticket[data-shift='x'] .tear-ticket__stage {
+      transform: translateX(calc(var(--tt-stub) * var(--tt-fit) / 2)) scale(var(--tt-fit));
+    }
+
+    .tear-ticket__plane {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .tear-ticket__piece {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .tear-ticket__piece--stub {
+      outline: none;
+      will-change: transform, opacity;
+    }
+
+    .tear-ticket__edge {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .tear-ticket__edge path {
+      fill: none;
+      stroke: var(--tt-edge);
+      stroke-width: var(--tt-edge-w);
+    }
+
+    .tear-ticket__paper {
+      position: absolute;
+      inset: 0;
+      background: var(--tt-bg);
+      pointer-events: auto;
+    }
+
+    .tear-ticket__paper--stub {
+      background: var(--tt-stub-bg);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .tear-ticket[data-grabbing] .tear-ticket__paper--stub {
+      cursor: grabbing;
+    }
+
+    .tear-ticket__art {
+      position: absolute;
+      top: var(--tt-inset);
+      left: var(--tt-inset);
+      width: calc(var(--tt-body-w) - var(--tt-inset) * 2);
+      height: calc(var(--tt-body-h) * var(--tt-span) - var(--tt-inset) * 2);
+      border-radius: var(--tt-art-radius);
+      overflow: hidden;
+      background: linear-gradient(135deg, #56c2d6 0%, #7d7ad6 55%, #9a47b4 100%);
+    }
+
+    .tear-ticket__art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tear-ticket__scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        var(--tt-bg) 0%,
+        color-mix(in srgb, var(--tt-bg) 72%, transparent) 30%,
+        color-mix(in srgb, var(--tt-bg) 16%, transparent) 58%,
+        transparent 80%
+      );
+    }
+
+    .tear-ticket__content {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: calc(var(--tt-w) - var(--tt-stub));
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      transition: opacity 500ms ease;
+    }
+
+    .tear-ticket[data-used] .tear-ticket__content {
+      opacity: 0.55;
+    }
+
+    .tear-ticket__title {
+      font-family: "Fredoka", sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .tear-ticket__sub {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fde047;
+      margin-top: 4px;
+    }
+
+    .tear-ticket__stub {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--tt-stub);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+    }
+
+    .tear-ticket__stub h3 {
+      margin: 0;
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.25rem;
+      color: #FDC836;
+    }
+
+    .tear-ticket__stub p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .tear-ticket__serial {
+      font-family: monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      border-top: 1px dashed rgba(255, 255, 255, 0.2);
+      padding-top: 8px;
+    }
+
+    .tear-ticket__fibres {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .tear-ticket__fibres path {
+      fill: none;
+      stroke: var(--tt-bg);
+      stroke-linecap: round;
+      opacity: 0;
+    }
+
+    .quick-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      background: #1a1a1a;
+      color: #fff;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .quick-btn:hover { transform: scale(1.05); }
+
+    /* ---------- Revealed Next Page (A–Z Lesson Preview) ---------- */
+    .next-page {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 28px;
+      background: linear-gradient(135deg, #fde047 0%, #5E9BFF 52%, #FF6FB5 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+      z-index: 20;
+    }
+
+    .next-page.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .next-page__card {
+      width: min(760px, 100%);
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 36px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 12px 0 rgba(110, 42, 122, 0.22), 0 24px 48px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      transition: opacity 0.38s ease 0.38s, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.34s;
+    }
+
+    .next-page.is-open .next-page__card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Shared-element hero ghost that morphs from the fallen ticket stub into the next page's hero card */
+    .hero-morph {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      pointer-events: none;
+      overflow: hidden;
+      background: #18181b;
+      color: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+      transform-origin: center center;
+      display: none;
+    }
+
+    .hero-morph__stub-face {
+      position: absolute;
+      inset: 0;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.24s ease;
+    }
+
+    .hero-morph__stub-face h3 {
+      margin: 0;
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.25rem;
+      color: #FDC836;
+    }
+
+    .hero-morph__stub-face p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .hero-morph__stub-face .tear-ticket__serial {
+      font-family: monospace;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      border-top: 1px dashed rgba(255, 255, 255, 0.2);
+      padding-top: 8px;
+    }
+
+    .hero-morph.is-expanding {
+      transition:
+        left 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.5s ease,
+        box-shadow 0.62s ease;
+    }
+
+    .hero-morph.is-expanding .hero-morph__stub-face {
+      opacity: 0;
+    }
+
+    .hero-morph.is-done {
+      opacity: 0;
+      transition: opacity 0.26s ease;
+    }
+
+    .next-page__card h1 {
+      margin: 0;
+      font-family: "Fredoka", sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      color: var(--purple-dark);
+    }
+
+    .next-page__card p {
+      margin: 10px 0 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #4b5563;
+    }
+
+    .letters-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .letter-tile {
+      width: 72px;
+      height: 82px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      font-family: "Fredoka", sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+    }
+  </style>
+</head>
+<body>
+  <!-- Screen 1: Ticket Entry -->
+  <section class="entry-screen" id="entry-screen">
+    <div class="entry-hint">Drag the stub to tear it off · or click the button below ✂️</div>
+
+    <div class="tear-ticket" id="ticket">
+      <div class="tear-ticket__stage" id="tt-stage">
+        <div class="tear-ticket__plane" id="tt-plane">
+          <div class="tear-ticket__piece" id="tt-body">
+            <svg class="tear-ticket__edge" viewBox="0 0 460 250" aria-hidden="true">
+              <path id="body-outline" />
+            </svg>
+            <div class="tear-ticket__paper" id="body-paper">
+              <div class="tear-ticket__art">
+                <svg viewBox="0 0 300 180" aria-hidden="true">
+                  <circle cx="240" cy="40" r="38" fill="rgba(255,255,255,0.22)" />
+                  <circle cx="48" cy="145" r="28" fill="rgba(255,255,255,0.18)" />
+                  <rect x="28" y="34" width="66" height="66" rx="16" transform="rotate(-10 61 67)" fill="#FDC836" />
+                  <rect x="122" y="20" width="68" height="68" rx="16" transform="rotate(8 156 54)" fill="#FFBDF9" />
+                  <rect x="92" y="88" width="66" height="66" rx="16" transform="rotate(-4 125 121)" fill="#FF8A4C" />
+                  <text x="61" y="79" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="34" font-weight="700" fill="#1a1a1a">A</text>
+                  <text x="156" y="66" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="34" font-weight="700" fill="#1a1a1a">B</text>
+                  <text x="125" y="133" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="34" font-weight="700" fill="#fff">C</text>
+                </svg>
+                <div class="tear-ticket__scrim"></div>
+              </div>
+              <div class="tear-ticket__content">
+                <span class="tear-ticket__title">A to Z</span>
+                <span class="tear-ticket__sub">SOLO Kids · Alphabet Gallery</span>
+              </div>
+            </div>
+          </div>
+
+          <svg class="tear-ticket__fibres" id="tt-fibres" aria-hidden="true"></svg>
+
+          <div
+            class="tear-ticket__piece tear-ticket__piece--stub"
+            id="tt-stub"
+            role="button"
+            tabindex="0"
+            aria-label="Tear off the stub to open A to Z lessons"
+          >
+            <svg class="tear-ticket__edge" viewBox="0 0 460 250" aria-hidden="true">
+              <path id="stub-outline" />
+            </svg>
+            <div class="tear-ticket__paper tear-ticket__paper--stub" id="stub-paper">
+              <div class="tear-ticket__stub">
+                <div>
+                  <h3>Admit one</h3>
+                  <p>Alphabet gallery · Pull down to enter</p>
+                </div>
+                <span class="tear-ticket__serial">NO. 284619</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="quick-btn" id="quick-tear">Tear Ticket &amp; Open A–Z ✂️</button>
+  </section>
+
+  <!-- Shared-element hero ghost -->
+  <div class="hero-morph" id="hero-morph" aria-hidden="true">
+    <div class="hero-morph__stub-face">
+      <div>
+        <h3>Admit one</h3>
+        <p>Alphabet gallery · Pull down to enter</p>
+      </div>
+      <span class="tear-ticket__serial">NO. 284619</span>
+    </div>
+  </div>
+
+  <!-- Screen 2: Revealed Next Page -->
+  <section class="next-page" id="next-page" aria-hidden="true">
+    <div class="next-page__card" id="next-card">
+      <h1>Welcome to A–Z! 🎉</h1>
+      <p>The ticket stub fell away and unlocked the Alphabet Gallery page.</p>
+      <div class="letters-row">
+        <div class="letter-tile" style="background:#FDC836;color:#1a1a1a">A</div>
+        <div class="letter-tile" style="background:#5E9BFF">B</div>
+        <div class="letter-tile" style="background:#FF8A4C">C</div>
+        <div class="letter-tile" style="background:#47D98A;color:#1a1a1a">D</div>
+        <div class="letter-tile" style="background:#FF6FB5">E</div>
+      </div>
+      <button type="button" class="quick-btn" id="reset-btn">← Reset Ticket Demo</button>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      const W = 460, H = 250, S = 150, R = 16, HOLES = 12, HOLE = 6, NOTCH = 3;
+      const TEAR_ANGLE = 30, STRETCH = 30, RESISTANCE = 0.45, GRAVITY = 2400, RETRACT = 0.17;
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      const rad = (deg) => (deg * Math.PI) / 180;
+      const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+      const f = (n) => n.toFixed(2);
+
+      function buildGeometry() {
+        const x = W - S, hr = HOLE / 2, n = HOLES;
+        const span = H - 2 * NOTCH;
+        const bridge = Math.max(2, (span - n * HOLE) / (n + 1));
+        const pt = (u, v) => `${f(u)},${f(v)}`;
+        const arc = (r, sweep, u, v) => `A${f(r)},${f(r)} 0 0 ${sweep} ${pt(u, v)}`;
+        const bridges = [];
+        for (let i = 0; i <= n; i++) {
+          const y0 = NOTCH + i * (bridge + HOLE);
+          const y1 = y0 + bridge;
+          bridges.push({ y0, y1, mid: (y0 + y1) / 2, x, y: (y0 + y1) / 2 });
+        }
+        let body = `M${pt(R, 0)}L${pt(x - NOTCH, 0)}${arc(NOTCH, 0, x, NOTCH)}`;
+        bridges.forEach((b, i) => {
+          body += `L${pt(x, b.y1)}`;
+          if (i < n) body += arc(hr, 0, x, b.y1 + HOLE);
+        });
+        body += `${arc(NOTCH, 0, x - NOTCH, H)}L${pt(R, H)}${arc(R, 1, 0, H - R)}L${pt(0, R)}${arc(R, 1, R, 0)}Z`;
+
+        let stub = `M${pt(x + NOTCH, 0)}L${pt(W - R, 0)}${arc(R, 1, W, R)}L${pt(W, H - R)}${arc(R, 1, W - R, H)}L${pt(x + NOTCH, H)}${arc(NOTCH, 0, x, H - NOTCH)}`;
+        for (let i = n; i >= 0; i--) {
+          const b = bridges[i];
+          stub += `L${pt(x, b.y0)}`;
+          if (i > 0) stub += arc(hr, 0, x, b.y0 - HOLE);
+        }
+        stub += `${arc(NOTCH, 0, x + NOTCH, 0)}Z`;
+
+        const bodyOutline = `M${pt(x, H - NOTCH)}${arc(NOTCH, 0, x - NOTCH, H)}L${pt(R, H)}${arc(R, 1, 0, H - R)}L${pt(0, R)}${arc(R, 1, R, 0)}L${pt(x - NOTCH, 0)}${arc(NOTCH, 0, x, NOTCH)}`;
+        const stubOutline = `M${pt(x, NOTCH)}${arc(NOTCH, 0, x + NOTCH, 0)}L${pt(W - R, 0)}${arc(R, 1, W, R)}L${pt(W, H - R)}${arc(R, 1, W - R, H)}L${pt(x + NOTCH, H)}${arc(NOTCH, 0, x, H - NOTCH)}`;
+        const ends = [{ x, y: NOTCH, v: NOTCH }, { x, y: H - NOTCH, v: H - NOTCH }];
+        return { body, stub, bodyOutline, stubOutline, bridges, ends };
+      }
+
+      const geo = buildGeometry();
+      const root = document.getElementById('ticket');
+      const stage = document.getElementById('tt-stage');
+      const plane = document.getElementById('tt-plane');
+      const bodyEl = document.getElementById('tt-body');
+      const stubEl = document.getElementById('tt-stub');
+      const fibresSvg = document.getElementById('tt-fibres');
+      const entryScreen = document.getElementById('entry-screen');
+      const nextPage = document.getElementById('next-page');
+      const nextCard = document.getElementById('next-card');
+      const heroMorph = document.getElementById('hero-morph');
+
+      document.getElementById('body-paper').style.clipPath = `path('${geo.body}')`;
+      document.getElementById('stub-paper').style.clipPath = `path('${geo.stub}')`;
+      document.getElementById('body-outline').setAttribute('d', geo.bodyOutline);
+      document.getElementById('stub-outline').setAttribute('d', geo.stubOutline);
+
+      const fibres = [];
+      geo.bridges.forEach(() => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        g.append(p1, p2);
+        fibresSvg.appendChild(g);
+        fibres.push(p1, p2);
+      });
+
+      const fitTicket = () => {
+        const fit = Math.min(1, root.clientWidth / W) || 1;
+        root.style.setProperty('--tt-fit', fit);
+        root.style.height = `${H * fit}px`;
+      };
+      fitTicket();
+      window.addEventListener('resize', fitTicket);
+
+      const sim = {
+        raf: 0, last: 0, phase: 'idle', id: null, sign: 1,
+        hinge: { x: 0, y: 0 }, hingeV: 0, grab: { x: 0, y: 0 },
+        start: { x: 0, y: 0 }, point: { x: 0, y: 0 },
+        a0: 0, theta: 0, thetaV: 0, sx: 0, sy: 0, vx: 0, vy: 0,
+        spin: 0, pvx: 0, pvy: 0, pt: 0, fade: 1, age: 0, bx: 0, bv: 0,
+        snapped: [], snapAt: [], span: [], used: false
+      };
+
+      const paint = (now) => {
+        stubEl.style.transform = `translate(${sim.sx.toFixed(2)}px, ${sim.sy.toFixed(2)}px) rotate(${((sim.theta * sim.sign * 180) / Math.PI).toFixed(3)}deg)`;
+        stubEl.style.opacity = sim.fade.toFixed(3);
+        bodyEl.style.transform = `translateX(${sim.bx.toFixed(2)}px)`;
+
+        const cos = Math.cos(sim.theta * sim.sign);
+        const sin = Math.sin(sim.theta * sim.sign);
+        let busy = false;
+        geo.bridges.forEach((b, i) => {
+          const dx = b.x - sim.hinge.x, dy = b.y - sim.hinge.y;
+          const tx = sim.hinge.x + dx * cos - dy * sin + sim.sx;
+          const ty = sim.hinge.y + dx * sin + dy * cos + sim.sy;
+          const ox = b.x + sim.bx, oy = b.y;
+          const gx = tx - ox, gy = ty - oy, gap = Math.hypot(gx, gy);
+          const near = fibres[i * 2], far = fibres[i * 2 + 1];
+          const live = sim.phase !== 'idle';
+          if (!sim.snapped[i]) {
+            if (!live || gap < 0.35) { near.style.opacity = far.style.opacity = '0'; return; }
+            const k = clamp(gap / STRETCH, 0, 1);
+            const w = (1.7 - 1.15 * k).toFixed(2);
+            const sx = gx / 2, sy = gap * 0.18 + gy / 2;
+            near.setAttribute('d', `M${f(ox)},${f(oy - 1.5)}Q${f(ox + sx)},${f(oy - 1.5 + sy)} ${f(tx)},${f(ty - 1.5)}`);
+            far.setAttribute('d', `M${f(ox)},${f(oy + 1.5)}Q${f(ox + gx - sx)},${f(oy + 1.5 + gy - sy)} ${f(tx)},${f(ty + 1.5)}`);
+            near.style.strokeWidth = far.style.strokeWidth = w;
+            near.style.opacity = far.style.opacity = '1';
+            sim.span[i] = gap;
+            return;
+          }
+          const t = (now - sim.snapAt[i]) / 1000 / RETRACT;
+          if (!live || t >= 1 || !sim.snapAt[i]) { near.style.opacity = far.style.opacity = '0'; return; }
+          busy = true;
+          const left = (1 - t) * (1 - t);
+          const len = (sim.span[i] || STRETCH) * 0.5 * left;
+          const ux = gap > 0.01 ? gx / gap : 1, uy = gap > 0.01 ? gy / gap : 0;
+          near.setAttribute('d', `M${f(ox)},${f(oy)}L${f(ox + ux * len)},${f(oy + uy * len)}`);
+          far.setAttribute('d', `M${f(tx)},${f(ty)}L${f(tx - ux * len)},${f(ty - uy * len)}`);
+          near.style.opacity = far.style.opacity = left.toFixed(2);
+        });
+        return busy;
+      };
+
+      const openNextPage = () => {
+        sim.used = true;
+
+        // 1. Capture the exact landing rect & angle of the fallen ticket stub
+        const sr = stubEl.getBoundingClientRect();
+        const stubDeg = (sim.theta * sim.sign * 180) / Math.PI;
+
+        // 2. Measure the destination hero card on the next page
+        const cr = nextCard.getBoundingClientRect();
+
+        // 3. Place the shared-element morph card directly on top of the fallen stub
+        heroMorph.classList.remove('is-expanding', 'is-done');
+        heroMorph.style.display = 'block';
+        heroMorph.style.left = `${sr.left}px`;
+        heroMorph.style.top = `${sr.top}px`;
+        heroMorph.style.width = `${sr.width}px`;
+        heroMorph.style.height = `${sr.height}px`;
+        heroMorph.style.borderRadius = '16px';
+        heroMorph.style.background = '#18181b';
+        heroMorph.style.transform = `rotate(${stubDeg.toFixed(2)}deg)`;
+        heroMorph.style.opacity = '1';
+
+        // Hide the real fallen stub now that the hero morph has taken its place
+        stubEl.style.visibility = 'hidden';
+
+        // Force reflow so the browser registers the starting frame
+        void heroMorph.offsetWidth;
+
+        // 4. Morph & fly the fallen stub up into the next page's hero card
+        root.setAttribute('data-used', '');
+        root.setAttribute('data-shift', 'x');
+        entryScreen.classList.add('is-leaving');
+        nextPage.classList.add('is-open');
+        nextPage.setAttribute('aria-hidden', 'false');
+
+        requestAnimationFrame(() => {
+          heroMorph.classList.add('is-expanding');
+          heroMorph.style.left = `${cr.left}px`;
+          heroMorph.style.top = `${cr.top}px`;
+          heroMorph.style.width = `${cr.width}px`;
+          heroMorph.style.height = `${cr.height}px`;
+          heroMorph.style.borderRadius = '36px';
+          heroMorph.style.background = 'rgba(255, 255, 255, 0.96)';
+          heroMorph.style.transform = 'rotate(0deg)';
+        });
+
+        // 5. Fade the morph shell out once the real hero card finishes settling
+        setTimeout(() => {
+          heroMorph.classList.add('is-done');
+        }, 620);
+        setTimeout(() => {
+          heroMorph.style.display = 'none';
+          heroMorph.classList.remove('is-expanding', 'is-done');
+        }, 900);
+      };
+
+      const step = (now) => {
+        const dt = clamp((now - sim.last) / 1000, 0.001, 0.034);
+        sim.last = now;
+        const limit = rad(TEAR_ANGLE);
+
+        if (sim.phase === 'held') {
+          let intact = 0;
+          geo.bridges.forEach((_, i) => { if (!sim.snapped[i]) intact++; });
+          const follow = 0.92 * (1 - RESISTANCE * (intact / geo.bridges.length));
+          const a = Math.atan2(sim.point.y - sim.hinge.y, sim.point.x - sim.hinge.x);
+          const want = clamp(wrap(a - sim.a0) * sim.sign * follow, 0, limit + 0.1);
+          sim.theta += (want - sim.theta) * (1 - Math.exp(-dt / 0.035));
+          const slack = Math.hypot(sim.sx, sim.sy);
+          let left = 0;
+          geo.bridges.forEach((b, i) => {
+            if (sim.snapped[i]) return;
+            const d = Math.abs(b.mid - sim.hingeV);
+            if (2 * d * Math.sin(sim.theta / 2) + slack > STRETCH || sim.theta >= limit) {
+              sim.snapped[i] = true;
+              sim.snapAt[i] = now;
+              sim.bv -= 560 / geo.bridges.length;
+            } else left++;
+          });
+          if (left === 0) { sim.phase = 'free'; sim.bv -= 150; }
+        } else if (sim.phase === 'free') {
+          const cos = Math.cos(sim.theta * sim.sign), sin = Math.sin(sim.theta * sim.sign);
+          const gx = sim.grab.x - sim.hinge.x, gy = sim.grab.y - sim.hinge.y;
+          const wx = sim.point.x - sim.hinge.x - (gx * cos - gy * sin);
+          const wy = sim.point.y - sim.hinge.y - (gx * sin + gy * cos);
+          sim.sx += (wx - sim.sx) * (1 - Math.exp(-dt / 0.045));
+          sim.sy += (wy - sim.sy) * (1 - Math.exp(-dt / 0.045));
+        } else if (sim.phase === 'drop') {
+          sim.age += dt;
+          sim.vy += GRAVITY * dt;
+          sim.sx += sim.vx * dt;
+          sim.sy += sim.vy * dt;
+          sim.theta += sim.spin * dt;
+
+          const stubRect = stubEl.getBoundingClientRect();
+          const floorY = window.innerHeight - 24;
+          if (!sim.bounced && stubRect.bottom >= floorY) {
+            sim.bounced = true;
+            sim.vy *= -0.28;
+            sim.vx *= 0.55;
+            sim.spin *= 0.3;
+          }
+          if ((sim.bounced && sim.age > 0.52) || sim.age > 1.2) {
+            sim.phase = 'idle';
+            openNextPage();
+          }
+        } else if (sim.phase === 'return') {
+          sim.thetaV += (-300 * sim.theta - 24 * sim.thetaV) * dt;
+          sim.theta += sim.thetaV * dt;
+          sim.sx += (0 - sim.sx) * (1 - Math.exp(-dt / 0.07));
+          sim.sy += (0 - sim.sy) * (1 - Math.exp(-dt / 0.07));
+          if (Math.abs(sim.theta) < 0.001 && Math.hypot(sim.sx, sim.sy) < 0.1) {
+            sim.theta = sim.thetaV = sim.sx = sim.sy = 0;
+            sim.phase = 'idle';
+          }
+        }
+
+        sim.bv += (-520 * sim.bx - 30 * sim.bv) * dt;
+        sim.bx += sim.bv * dt;
+        const busy = paint(now);
+        if (sim.phase !== 'idle' || Math.abs(sim.bx) > 0.05 || busy) {
+          sim.raf = requestAnimationFrame(step);
+        } else {
+          sim.bx = sim.bv = 0;
+          paint(now);
+          sim.raf = 0;
+        }
+      };
+
+      const run = () => {
+        if (sim.raf) return;
+        sim.last = performance.now();
+        sim.raf = requestAnimationFrame(step);
+      };
+
+      const local = (e) => {
+        const r = stage.getBoundingClientRect();
+        const k = r.width / W || 1;
+        return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+      };
+
+      stubEl.addEventListener('pointerdown', (e) => {
+        if (sim.used || e.button !== 0 || sim.id !== null) return;
+        try { stubEl.setPointerCapture(e.pointerId); } catch {}
+        const p = local(e);
+        sim.id = e.pointerId;
+        sim.start = sim.point = p;
+        sim.pt = performance.now();
+        sim.pvx = sim.pvy = 0;
+        const far = p.y < H / 2;
+        const end = geo.ends[far ? 1 : 0];
+        sim.sign = far ? 1 : -1;
+        sim.hinge = { x: end.x, y: end.y };
+        sim.hingeV = end.v;
+        stubEl.style.transformOrigin = `${sim.hinge.x}px ${sim.hinge.y}px`;
+        sim.grab = { x: p.x, y: p.y };
+        sim.a0 = Math.atan2(sim.grab.y - sim.hinge.y, sim.grab.x - sim.hinge.x);
+        sim.phase = 'held';
+        root.setAttribute('data-grabbing', '');
+        run();
+      });
+
+      stubEl.addEventListener('pointermove', (e) => {
+        if (sim.id !== e.pointerId) return;
+        const p = local(e);
+        const now = performance.now();
+        const dt = Math.max(0.004, (now - sim.pt) / 1000);
+        sim.pvx += ((p.x - sim.point.x) / dt - sim.pvx) * 0.35;
+        sim.pvy += ((p.y - sim.point.y) / dt - sim.pvy) * 0.35;
+        sim.pt = now;
+        sim.point = p;
+      });
+
+      const onUp = (e) => {
+        if (sim.id !== e.pointerId) return;
+        sim.id = null;
+        root.removeAttribute('data-grabbing');
+        if (sim.phase === 'free') {
+          sim.vx = clamp(sim.pvx, -1200, 1200);
+          sim.vy = clamp(sim.pvy, -1200, 900);
+          sim.spin = clamp(sim.vx * 0.004, -6, 6) + 1.2 * sim.sign;
+          sim.age = 0;
+          sim.phase = 'drop';
+        } else {
+          sim.phase = 'return';
+        }
+        run();
+      };
+      stubEl.addEventListener('pointerup', onUp);
+      stubEl.addEventListener('pointercancel', onUp);
+
+      // Subtle 3D tilt on hover
+      window.addEventListener('pointermove', (e) => {
+        if (sim.id !== null || sim.used) return;
+        const r = root.getBoundingClientRect();
+        const nx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2 + 260), -1, 1);
+        const ny = clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2 + 260), -1, 1);
+        plane.style.transform = `perspective(1000px) rotate(4deg) rotateX(${(-ny * 9).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg)`;
+      });
+
+      // One-click tear & navigate
+      const quickTear = () => {
+        if (sim.used || sim.phase === 'drop') return;
+        sim.hinge = { x: geo.ends[0].x, y: geo.ends[0].y };
+        stubEl.style.transformOrigin = `${sim.hinge.x}px ${sim.hinge.y}px`;
+        sim.sign = -1;
+        sim.snapped = geo.bridges.map(() => true);
+        sim.vx = 180;
+        sim.vy = -120;
+        sim.spin = 2.6;
+        sim.age = 0;
+        sim.phase = 'drop';
+        run();
+      };
+      document.getElementById('quick-tear').addEventListener('click', quickTear);
+      stubEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); quickTear(); }
+      });
+
+      // Reset demo
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        cancelAnimationFrame(sim.raf);
+        Object.assign(sim, {
+          raf: 0, phase: 'idle', id: null, theta: 0, thetaV: 0,
+          sx: 0, sy: 0, fade: 1, age: 0, bx: 0, bv: 0,
+          bounced: false,
+          snapped: [], snapAt: [], span: [], used: false
+        });
+        stubEl.style.visibility = '';
+        heroMorph.style.display = 'none';
+        heroMorph.classList.remove('is-expanding', 'is-done');
+        root.removeAttribute('data-used');
+        root.removeAttribute('data-shift');
+        entryScreen.classList.remove('is-leaving');
+        nextPage.classList.remove('is-open');
+        nextPage.setAttribute('aria-hidden', 'true');
+        paint(performance.now());
+      });
+    })();
+  </script>
+</body>
+</html>

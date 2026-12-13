@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLO Lessons Footer Menu Preview</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700&display=swap" />
+  <style>
+    :root {
+      --purple: #9a3fa3;
+      --purple-dark: #6e2a7a;
+      --ink: #1a1a1a;
+      --cream: #f6e8e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      font-family: "Nunito", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, #b46bc0 0%, #a7c9e3 50%, var(--cream) 100%);
+      transition: background 0.4s ease;
+    }
+
+    body.is-night {
+      background: linear-gradient(180deg, #0b1026 0%, #1d1b4b 55%, #312e81 100%);
+    }
+
+    /* Multi-color SOLO logo pill */
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      text-decoration: none;
+      background: #fff;
+      padding: 4px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 rgba(110, 42, 122, 0.16);
+      border: 2px solid rgba(110, 42, 122, 0.12);
+    }
+    .logo__char {
+      display: inline-block;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    /* ---------- Footer Menu (Lesson Page) ---------- */
+    .solo-footer {
+      position: relative;
+      margin: 24px max(48px, env(safe-area-inset-right, 0px)) 36px max(48px, env(safe-area-inset-left, 0px));
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 36px;
+      padding: 32px 32px 24px;
+      box-shadow: 0 10px 0 rgba(110, 42, 122, 0.2), 0 18px 34px rgba(0, 0, 0, 0.12);
+      transition: background 0.4s ease, box-shadow 0.4s ease, color 0.4s ease;
+    }
+    body.is-night .solo-footer {
+      background: rgba(24, 22, 58, 0.92);
+      box-shadow: 0 10px 0 rgba(8, 7, 26, 0.65), 0 18px 32px rgba(0, 0, 0, 0.45);
+      color: #f8fafc;
+    }
+
+    .solo-footer__rainbow-bar {
+      position: absolute;
+      top: 0;
+      left: 36px;
+      right: 36px;
+      height: 6px;
+      border-radius: 0 0 999px 999px;
+      background: linear-gradient(90deg, #FDC836, #5E9BFF, #FF8A4C, #47F08D, #FF6FB5, #B07CE8);
+    }
+
+    .solo-footer__grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .solo-footer__brand p {
+      margin: 12px 0 0;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: #4b5563;
+      max-width: 280px;
+      font-weight: 600;
+    }
+    body.is-night .solo-footer__brand p {
+      color: #cbd5e1;
+    }
+
+    .solo-footer__col h3 {
+      margin: 0 0 12px;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1.12rem;
+      color: var(--purple-dark);
+    }
+    body.is-night .solo-footer__col h3 {
+      color: #fde047;
+    }
+
+    .solo-footer__links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .solo-footer__links button,
+    .solo-footer__links a {
+      background: transparent;
+      border: none;
+      padding: 4px 0;
+      color: #1a1a1a;
+      font-family: "Nunito", sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    body.is-night .solo-footer__links button,
+    body.is-night .solo-footer__links a {
+      color: #e2e8f0;
+    }
+
+    .solo-footer__links button:hover,
+    .solo-footer__links a:hover {
+      transform: translateX(4px);
+      color: var(--purple);
+    }
+    body.is-night .solo-footer__links button:hover,
+    body.is-night .solo-footer__links a:hover {
+      color: #fde047;
+    }
+
+    .solo-footer__dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex: none;
+    }
+
+    .solo-footer__fun-card {
+      background: linear-gradient(135deg, #fff7d6, #ffe4f1);
+      border-radius: 24px;
+      padding: 16px 18px;
+      border: 2px solid rgba(26, 26, 26, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.is-night .solo-footer__fun-card {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(59, 130, 246, 0.25));
+      border-color: rgba(253, 224, 71, 0.28);
+    }
+
+    .solo-footer__fun-card strong {
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #1a1a1a;
+    }
+    body.is-night .solo-footer__fun-card strong {
+      color: #fef08a;
+    }
+
+    .solo-footer__fun-card span {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #4b5563;
+    }
+    body.is-night .solo-footer__fun-card span {
+      color: #e2e8f0;
+    }
+
+    .solo-footer__cta {
+      align-self: flex-start;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      background: #1a1a1a;
+      color: #fff;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease;
+    }
+    body.is-night .solo-footer__cta {
+      background: #FDC836;
+      color: #1a1a1a;
+    }
+    .solo-footer__cta:hover {
+      transform: scale(1.05);
+    }
+
+    .solo-footer__bottom {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 2px dashed rgba(110, 42, 122, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #6b7280;
+    }
+    body.is-night .solo-footer__bottom {
+      border-top-color: rgba(255, 255, 255, 0.14);
+      color: #94a3b8;
+    }
+
+    .solo-footer__badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .solo-footer__pill {
+      background: #f3e8ff;
+      color: #6e2a7a;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    body.is-night .solo-footer__pill {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fde047;
+    }
+
+    @media (max-width: 800px) {
+      .solo-footer {
+        margin: 12px max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px));
+        padding: 26px 20px 20px;
+      }
+      .solo-footer__grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .solo-footer__brand,
+      .solo-footer__fun-card {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <footer class="solo-footer" aria-label="Footer Menu">
+    <div class="solo-footer__rainbow-bar" aria-hidden="true"></div>
+
+    <div class="solo-footer__grid">
+      <!-- Brand Column -->
+      <div class="solo-footer__brand">
+        <a class="logo" href="#home">
+          <span class="logo__char" style="color:#FDC836">S</span>
+          <span class="logo__char" style="color:#5E9BFF">O</span>
+          <span class="logo__char" style="color:#FF8A4C">L</span>
+          <span class="logo__char" style="color:#47D98A">O</span>
+        </a>
+        <p>
+          Play. Wonder. Grow. Interactive lessons, lovable characters, and fun daily challenges that make learning feel like playtime.
+        </p>
+      </div>
+
+      <!-- Lessons Quick Links -->
+      <div class="solo-footer__col">
+        <h3>Lessons</h3>
+        <ul class="solo-footer__links">
+          <li><button type="button"><span class="solo-footer__dot" style="background:#FDC836"></span><span>Alphabets</span></button></li>
+          <li><button type="button"><span class="solo-footer__dot" style="background:#5E9BFF"></span><span>Numbers</span></button></li>
+          <li><button type="button"><span class="solo-footer__dot" style="background:#FF8A4C"></span><span>Shapes</span></button></li>
+          <li><button type="button"><span class="solo-footer__dot" style="background:#FF6FB5"></span><span>Colors</span></button></li>
+          <li><button type="button"><span class="solo-footer__dot" style="background:#47D98A"></span><span>Animals</span></button></li>
+          <li><button type="button"><span class="solo-footer__dot" style="background:#B07CE8"></span><span>Fruits</span></button></li>
+        </ul>
+      </div>
+
+      <!-- Explore Links -->
+      <div class="solo-footer__col">
+        <h3>Explore</h3>
+        <ul class="solo-footer__links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#lessons">All Lessons</a></li>
+          <li><a href="#alphabet">A–Z Gallery</a></li>
+          <li><a href="#parents">Parents Guide</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Day / Night Mode Card -->
+      <div class="solo-footer__fun-card">
+        <strong id="mode-title">Sunny Playtime</strong>
+        <span id="mode-desc">Ready to jump into the A–Z circular gallery?</span>
+        <button type="button" class="solo-footer__cta" id="mode-toggle">Night Sky 🌙</button>
+      </div>
+    </div>
+
+    <div class="solo-footer__bottom">
+      <span>© 2026 SOLO Kids · Made for curious little minds</span>
+      <div class="solo-footer__badges">
+        <span class="solo-footer__pill">Kid-Safe</span>
+        <span class="solo-footer__pill">Ad-Free</span>
+        <span class="solo-footer__pill">Interactive</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('mode-toggle');
+    const title = document.getElementById('mode-title');
+    const desc = document.getElementById('mode-desc');
+
+    btn.addEventListener('click', () => {
+      const isNight = document.body.classList.toggle('is-night');
+      title.textContent = isNight ? 'Bedtime Mode On' : 'Sunny Playtime';
+      desc.textContent = isNight
+        ? 'Starry sky active! Switch back to bright mode anytime.'
+        : 'Ready to jump into the A–Z circular gallery?';
+      btn.textContent = isNight ? 'Switch to Day ☀️' : 'Night Sky 🌙';
+    });
+  </script>
+</body>
+</html>
