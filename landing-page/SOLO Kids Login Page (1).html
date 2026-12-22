@@ -273,6 +273,32 @@
       color: #c4b5fd;
     }
 
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: -6px 0 14px;
+    }
+    .forgot-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 2px;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--grape);
+      cursor: pointer;
+    }
+    .forgot-btn:hover {
+      text-decoration: underline;
+    }
+    .forgot-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    body.is-night .forgot-btn {
+      color: #c4b5fd;
+    }
+
     /* ---------- Primary Action Button ---------- */
     .submit-btn {
       width: 100%;
@@ -451,11 +477,12 @@
 <body>
   <!-- Top Navigation Bar -->
   <header class="nav">
-    <a class="logo" href="index.html" aria-label="SOLO Home">
-      <span style="color:#d99b00">S</span>
-      <span style="color:#2563eb">O</span>
-      <span style="color:#ea580c">L</span>
-      <span style="color:#16a34a">O</span>
+    <a class="logo" href="index.html" aria-label="ALPHA Home">
+      <span style="color:#d99b00">A</span>
+      <span style="color:#2563eb">L</span>
+      <span style="color:#ea580c">P</span>
+      <span style="color:#16a34a">H</span>
+      <span style="color:#7c3aed">A</span>
     </a>
 
     <div class="nav-actions">
@@ -494,6 +521,10 @@
             <input id="parent-pass" type="password" placeholder="Enter your password" autocomplete="current-password" />
             <button type="button" class="pw-toggle" id="toggle-pw" aria-pressed="false">Show</button>
           </div>
+        </div>
+
+        <div class="forgot-row">
+          <button type="button" class="forgot-btn" id="forgot-pw-btn">Forgot password?</button>
         </div>
 
         <button type="submit" class="submit-btn" id="login-submit">Sign in</button>
@@ -589,7 +620,7 @@
   </main>
 
   <script type="module">
-    import { signUpUser, loginUser, signInWithGoogle, signInWithApple } from './auth-service.js';
+    import { signUpUser, loginUser, resetPassword, signInWithGoogle, signInWithApple } from './auth-service.js';
 
     const themeToggle = document.getElementById('theme-toggle');
     const parentForm = document.getElementById('parent-form');
@@ -663,6 +694,24 @@
     const emailInput = document.getElementById('parent-email');
     const pwInput = document.getElementById('parent-pass');
     const loginSubmit = document.getElementById('login-submit');
+    const forgotPwBtn = document.getElementById('forgot-pw-btn');
+
+    forgotPwBtn.addEventListener('click', async () => {
+      clearStatus();
+      const email = emailInput.value.trim();
+      forgotPwBtn.disabled = true;
+      forgotPwBtn.textContent = 'Sending…';
+      try {
+        await resetPassword(email);
+        showStatus('Password reset email sent! Check your inbox (and spam folder).', 'is-success');
+      } catch (err) {
+        showStatus(err.message || 'Could not send reset email.', 'is-error');
+        if (!email) emailInput.focus();
+      } finally {
+        forgotPwBtn.disabled = false;
+        forgotPwBtn.textContent = 'Forgot password?';
+      }
+    });
 
     parentForm.addEventListener('submit', async (e) => {
       e.preventDefault();

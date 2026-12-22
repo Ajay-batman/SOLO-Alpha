@@ -904,11 +904,12 @@
 
   <!-- Navbar -->
   <header class="nav">
-    <a class="logo" href="index.html" aria-label="SOLO Home">
-      <span class="logo__char" style="color:#FDC836">S</span>
-      <span class="logo__char" style="color:#5E9BFF">O</span>
-      <span class="logo__char" style="color:#FF8A4C">L</span>
-      <span class="logo__char" style="color:#47D98A">O</span>
+    <a class="logo" href="index.html" aria-label="ALPHA Home">
+      <span class="logo__char" style="color:#FDC836">A</span>
+      <span class="logo__char" style="color:#5E9BFF">L</span>
+      <span class="logo__char" style="color:#FF8A4C">P</span>
+      <span class="logo__char" style="color:#47D98A">H</span>
+      <span class="logo__char" style="color:#B07CE8">A</span>
     </a>
     <div class="nav-actions">
       <a class="nav-link" href="lessons.html">Lessons</a>
@@ -1075,6 +1076,10 @@
     const STORAGE_KEY = 'solo_kids_profile_exact_v1';
     let currentUid = null;
 
+    const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="60" fill="#E5E7EB"/><circle cx="60" cy="44" r="20" fill="#9CA3AF"/><path d="M24 106c0-20 16-32 36-32s36 12 36 32" fill="#9CA3AF"/></svg>'
+    );
+
     const AVATARS = [
       { label: 'Maya', url: 'https://placehold.co/180x180/FDC836/1a1a1a?text=Maya' },
       { label: 'Star', url: 'https://placehold.co/180x180/5E9BFF/ffffff?text=Star' },
@@ -1085,7 +1090,7 @@
     ];
 
     const DEFAULT_STATE = {
-      avatar: AVATARS[0].url,
+      avatar: DEFAULT_AVATAR_SVG,
       user_name: 'Maya Lin',
       mail: 'maya.lin@solokids.com',
       phone_no: '+91 98765 43210',
@@ -1170,7 +1175,7 @@
 
     const renderProfile = () => {
       const avatarImg = document.getElementById('view-avatar');
-      avatarImg.src = state.avatar || AVATARS[0].url;
+      avatarImg.src = state.avatar || DEFAULT_AVATAR_SVG;
       avatarImg.alt = `${state.user_name} profile photo`;
       document.getElementById('view-username').textContent = state.user_name;
       const loc = [state.city, state.country].filter(Boolean).join(', ');
@@ -1185,8 +1190,8 @@
     const isPresetAvatar = (url) => AVATARS.some((item) => item.url === url);
 
     const syncEditAvatarPreview = () => {
-      editAvatarPreview.src = draftAvatar;
-      removePhotoBtn.hidden = isPresetAvatar(draftAvatar);
+      editAvatarPreview.src = draftAvatar || DEFAULT_AVATAR_SVG;
+      removePhotoBtn.hidden = draftAvatar === DEFAULT_AVATAR_SVG || isPresetAvatar(draftAvatar);
     };
 
     const renderAvatarPicker = () => {
@@ -1240,7 +1245,7 @@
     });
 
     removePhotoBtn.addEventListener('click', () => {
-      draftAvatar = AVATARS[0].url;
+      draftAvatar = DEFAULT_AVATAR_SVG;
       photoUploadInput.value = '';
       syncEditAvatarPreview();
       renderAvatarPicker();
@@ -1394,7 +1399,7 @@
             state.phone_no = docData.phone_no ? String(docData.phone_no) : '';
             state.city = docData.city || '';
             state.country = docData.country || '';
-            state.avatar = docData.profile_img || user.photoURL || AVATARS[0].url;
+            state.avatar = docData.profile_img || user.photoURL || DEFAULT_AVATAR_SVG;
             saveState(state);
             renderProfile();
             if (window.location.hash === '#edit') openEdit();

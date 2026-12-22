@@ -53,7 +53,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 .haze.cta { left: 61.7%; top: 62.2%; width: 11.9%; height: 5.8%; border-radius: 0; background: var(--purple); filter: blur(calc(var(--u) * 50)); }
 
 .abs { position: absolute; margin: 0; white-space: nowrap; }
-.logo { left: 6.3%; top: 5.2%; display: inline-flex; align-items: center; gap: 1px; text-decoration: none; font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; font-size: calc(var(--u) * 36); line-height: 1; letter-spacing: -0.02em; filter: drop-shadow(0 calc(var(--u) * 5) 0 rgba(52, 12, 60, 0.35)); transition: transform 0.2s ease; }
+.logo { left: 6.3%; top: 5.2%; display: inline-flex; align-items: center; gap: 1px; text-decoration: none; font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; font-size: calc(var(--u) * 55); line-height: 1; letter-spacing: -0.02em; filter: drop-shadow(0 calc(var(--u) * 5) 0 rgba(52, 12, 60, 0.35)); transition: transform 0.2s ease; }
 .logo:hover { transform: scale(1.06) rotate(-1deg); }
 .logo span { display: inline-block; -webkit-text-stroke: calc(var(--u) * 6) #ffffff; paint-order: stroke fill; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .logo span:nth-child(1) { color: #FDC836; transform: rotate(-6deg); }
@@ -73,7 +73,16 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
   box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(46, 38, 140, 0.28); transition: transform 0.15s ease, background 0.15s ease; }
 .nav-signup:hover { background: #6057ee; transform: translateX(-50%) translateY(-2px); }
 .nav-signup:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
-h1.abs { left: 27.2%; top: 38.5%; font-family: var(--f-display); font-weight: 400; font-size: calc(var(--u) * 120); line-height: 1.1; color: var(--ink); }
+h1.abs { left: 27.2%; top: 38.5%; font-family: var(--f-display); font-weight: 400; font-size: calc(var(--u) * 120); line-height: 1.1; color: #ffffff; text-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 18) rgba(52, 12, 60, 0.35); }
+.hero-alpha { display: inline-flex; align-items: baseline; gap: calc(var(--u) * 2); font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; text-shadow: none; filter: drop-shadow(0 calc(var(--u) * 8) 0 rgba(52, 12, 60, 0.35)); }
+.hero-alpha span { display: inline-block; -webkit-text-stroke: calc(var(--u) * 14) #ffffff; paint-order: stroke fill; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.hero-alpha span:nth-child(1) { color: #FDC836; transform: rotate(-5deg); }
+.hero-alpha span:nth-child(2) { color: #38BDF8; transform: rotate(4deg) translateY(calc(var(--u) * -4)); }
+.hero-alpha span:nth-child(3) { color: #FF6B6B; transform: rotate(-4deg); }
+.hero-alpha span:nth-child(4) { color: #4ADE80; transform: rotate(5deg) translateY(calc(var(--u) * -4)); }
+.hero-alpha span:nth-child(5) { color: #A78BFA; transform: rotate(-4deg); }
+h1.abs:hover .hero-alpha span:nth-child(odd) { transform: rotate(-8deg) translateY(calc(var(--u) * -6)); }
+h1.abs:hover .hero-alpha span:nth-child(even) { transform: rotate(8deg) translateY(calc(var(--u) * -8)); }
 .tag { left: 29.8%; top: 56.5%; font-family: var(--f-body); font-size: calc(var(--u) * 30); color: var(--paper); }
 .cta { position: absolute; left: 62.7%; top: 62.2%; width: 9.4%; height: 6%; display: flex; align-items: center; justify-content: center;
   background: var(--btn); border: 1px solid var(--btn-line); border-radius: 999px; color: var(--ink);
@@ -202,10 +211,11 @@ html { scroll-behavior: smooth; }
 
   <nav class="nav-wrap" aria-label="Main">
     <a class="abs logo" id="heroLogo" href="#top" aria-label="SOLO Home">
-      <span>S</span>
-      <span>O</span>
+      <span>A</span>
       <span>L</span>
-      <span>O</span>
+      <span>P</span>
+      <span>H</span>
+      <span>A</span>
     </a>
     <a class="abs nav-link" style="left:40%" href="#home">Home</a>
     <a class="abs nav-link" style="left:48.5%" href="lessons.html">Lesson</a>
@@ -214,7 +224,7 @@ html { scroll-behavior: smooth; }
     <a class="nav-signup" href="SOLO Kids Login Page (1).html">Sign Up</a>
   </nav>
 
-  <h1 class="abs">SOLO ALPHA</h1>
+  <h1 class="abs">SOLO <span class="hero-alpha"><span>A</span><span>L</span><span>P</span><span>H</span><span>A</span></span></h1>
   <p class="abs tag">Learn. Play. Shine.</p>
   <a class="cta" href="lessons.html">TRY NOW</a>
 
@@ -1156,9 +1166,18 @@ html { scroll-behavior: smooth; }
         morph.style.transform = 'rotate(0deg)';
         morph.style.background = 'linear-gradient(135deg, #b46bc0 0%, #a7c9e3 50%, #f6e8e8 100%)';
       });
-      setTimeout(() => { window.location.href = 'lessons.html#alphabet'; }, 340);
+      setTimeout(async () => {
+        const dest = window.soloResolveDestination
+          ? await window.soloResolveDestination('lessons.html#alphabet')
+          : 'lessons.html#alphabet';
+        window.location.href = dest;
+      }, 340);
     } else {
-      window.location.href = 'lessons.html#alphabet';
+      Promise.resolve(
+        window.soloResolveDestination
+          ? window.soloResolveDestination('lessons.html#alphabet')
+          : 'lessons.html#alphabet'
+      ).then((dest) => { window.location.href = dest; });
     }
   };
 
@@ -1315,6 +1334,31 @@ html { scroll-behavior: smooth; }
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); quickTear(); }
   });
 })();
+</script>
+
+<script type="module">
+  import { auth } from './firebase.js';
+
+  const LOGIN_URL = 'SOLO Kids Login Page (1).html';
+
+  window.soloResolveDestination = async (targetUrl) => {
+    try {
+      if (typeof auth.authStateReady === 'function') {
+        await auth.authStateReady();
+      }
+      return auth.currentUser ? targetUrl : LOGIN_URL;
+    } catch {
+      return LOGIN_URL;
+    }
+  };
+
+  document.querySelectorAll('a[href="lessons.html"], a[href="lessons.html#alphabet"]').forEach((link) => {
+    link.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const targetUrl = link.getAttribute('href') || 'lessons.html';
+      window.location.href = await window.soloResolveDestination(targetUrl);
+    });
+  });
 </script>
 
 </body></html>

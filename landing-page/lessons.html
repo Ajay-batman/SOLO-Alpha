@@ -3976,10 +3976,11 @@ const LESSONS = [
 ];
 
 const LOGO_LETTERS = [
-  { char: 'S', color: '#FDC836' },
-  { char: 'O', color: '#5E9BFF' },
-  { char: 'L', color: '#FF8A4C' },
-  { char: 'O', color: '#47D98A' },
+  { char: 'A', color: '#FDC836' },
+  { char: 'L', color: '#5E9BFF' },
+  { char: 'P', color: '#FF8A4C' },
+  { char: 'H', color: '#47D98A' },
+  { char: 'A', color: '#B07CE8' },
 ];
 
 function ComingSoonWebPopup({ data, onClose }) {
@@ -4164,10 +4165,13 @@ function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [openingLetter, setOpeningLetter] = useState(null);
   const savingProgressRef = useRef(false);
+  const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="60" fill="#E5E7EB"/><circle cx="60" cy="44" r="20" fill="#9CA3AF"/><path d="M24 106c0-20 16-32 36-32s36 12 36 32" fill="#9CA3AF"/></svg>'
+  );
   const [userProfile, setUserProfile] = useState({
     name: 'Explorer',
     email: 'Guest mode',
-    avatar: 'https://placehold.co/120x120/FDC836/1a1a1a?text=S',
+    avatar: DEFAULT_AVATAR_SVG,
   });
 
   const handlePlayLetter = async (e, item) => {
@@ -4213,7 +4217,7 @@ function App() {
             setUserProfile({
               name: data?.user_name || u.displayName || 'Explorer',
               email: data?.email_id || u.email || '',
-              avatar: data?.profile_img || u.photoURL || 'https://placehold.co/120x120/FDC836/1a1a1a?text=S',
+              avatar: data?.profile_img || u.photoURL || DEFAULT_AVATAR_SVG,
             });
           } catch (err) {
             console.warn('Could not load user profile:', err);

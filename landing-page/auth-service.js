@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   GoogleAuthProvider,
   OAuthProvider,
   signInWithPopup,
@@ -207,4 +208,30 @@ export async function requireAuth(loginPath = "SOLO Kids Login Page (1).html") {
   const gateStyle = document.getElementById("auth-gate-hide");
   if (gateStyle) gateStyle.remove();
   return auth.currentUser;
+}
+
+/**
+ * Send a Firebase Auth password reset email after validating the address.
+ */
+export async function resetPassword(email_id) {
+  if (containsCode(email_id)) {
+    throw new Error('Blocked: "email_id" contains disallowed code or script characters.');
+  }
+  const cleanEmail = String(email_id || "").trim();
+  if (!isValidEmail(cleanEmail)) {
+    throw new Error("Enter your email above first, then click Forgot password?");
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, cleanEmail);
+    return { email_id: cleanEmail };
+  } catch (err) {
+    if (err?.code === "auth/user-not-found") {
+      throw new Error("No account found with that email address.");
+    }
+    if (err?.code === "auth/too-many-requests") {
+      throw new Error("Too many attempts. Please wait a moment and try again.");
+    }
+    throw err;
+  }
 }
