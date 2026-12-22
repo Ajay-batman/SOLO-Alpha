@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SOLO Kids — Profile</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" />
+  <style>
+    :root {
+      --purple: #9a3fa3;
+      --purple-dark: #6e2a7a;
+      --ink: #1a1a1a;
+      --ink-muted: #525866;
+      --cream: #f6e8e8;
+      --yellow: #FDC836;
+      --yellow-dark: #C89614;
+      --blue: #5E9BFF;
+      --blue-dark: #2E63C4;
+      --orange: #FF8A4C;
+      --orange-dark: #C7531A;
+      --pink: #FF6FB5;
+      --pink-dark: #C4377D;
+      --green: #47D98A;
+      --green-dark: #1E9E59;
+      --lilac: #B07CE8;
+      --lilac-dark: #7643B0;
+      --error: #be123c;
+      --error-bg: #fff1f2;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "Nunito", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, #b46bc0 0%, #a7c9e3 50%, var(--cream) 100%);
+      overflow-x: hidden;
+      transition: background 0.5s ease, color 0.4s ease;
+    }
+
+    body.is-night {
+      background: radial-gradient(circle at 78% 16%, #26235c 0%, #141336 48%, #09081c 100%);
+      color: #f8fafc;
+    }
+
+    /* Accessible keyboard focus indicator */
+    :focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Decorative background doodles */
+    .bg-doodles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .night-stars {
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    body.is-night .night-stars { opacity: 1; }
+    body.is-night .day-clouds { opacity: 0.14; }
+    @keyframes twinkle {
+      0% { opacity: 0.35; }
+      100% { opacity: 1; }
+    }
+    .star-twinkle {
+      animation: twinkle 2.6s ease-in-out infinite alternate;
+    }
+
+    /* ---------- Top Navbar ---------- */
+    .nav {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px max(48px, env(safe-area-inset-right, 0px)) 12px max(48px, env(safe-area-inset-left, 0px));
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      min-height: 44px;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1.65rem;
+      text-decoration: none;
+      background: linear-gradient(#fff, #fff) padding-box,
+                  linear-gradient(90deg, #FDC836, #5E9BFF, #FF8A4C, #47D98A) border-box;
+      border: 3px solid transparent;
+      padding: 4px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 rgba(110, 42, 122, 0.2);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .logo:hover {
+      transform: scale(1.04) rotate(-1deg);
+    }
+    .logo__char {
+      display: inline-block;
+      -webkit-text-stroke: 1.5px #1a1a1a;
+      paint-order: stroke fill;
+      text-shadow: 0 2px 0 rgba(26, 26, 26, 0.2);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .nav-link {
+      font-family: "Fredoka", sans-serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: #fff;
+      text-decoration: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      padding: 8px 6px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-link:hover {
+      text-decoration: underline;
+    }
+
+    .theme-pill {
+      min-height: 44px;
+      border: 2px solid #1a1a1a;
+      border-radius: 999px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #1a1a1a;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(26, 26, 26, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .theme-pill:hover {
+      transform: scale(1.04);
+    }
+    body.is-night .theme-pill {
+      background: #1e1b4b;
+      color: #fef08a;
+      border-color: #fef08a;
+    }
+
+    /* ---------- Main Profile Stage ---------- */
+    .profile-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 14px max(20px, env(safe-area-inset-right, 0px)) 44px max(20px, env(safe-area-inset-left, 0px));
+    }
+
+    .profile-shell {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ---------- Left Side Navigation Panel ---------- */
+    .profile-side {
+      position: sticky;
+      top: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 32px;
+      padding: 20px 16px;
+      box-shadow: 0 10px 0 rgba(110, 42, 122, 0.22), 0 22px 40px rgba(0, 0, 0, 0.14);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+    body.is-night .profile-side {
+      background: rgba(24, 22, 58, 0.95);
+      box-shadow: 0 10px 0 rgba(8, 7, 26, 0.72), 0 22px 42px rgba(0, 0, 0, 0.5);
+    }
+
+    .side-nav__heading {
+      margin: 0 8px 14px;
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #7C2D8C;
+      transition: color 0.4s ease;
+    }
+    body.is-night .side-nav__heading {
+      color: #FDC836;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-nav__item {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      text-decoration: none;
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #6B2D86;
+      background: #F4EEFF;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s ease, transform 0.15s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .side-nav__item:hover {
+      background: #ECE2FF;
+      transform: translateX(2px);
+    }
+    body.is-night .side-nav__item {
+      background: rgba(255, 255, 255, 0.06);
+      color: #E2E8F0;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    body.is-night .side-nav__item:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .side-nav__item.is-active {
+      background: var(--yellow);
+      color: #1a1a1a;
+      font-weight: 700;
+      border-color: #1a1a1a;
+      box-shadow: 0 4px 0 var(--yellow-dark);
+    }
+    .side-nav__item.is-active:hover {
+      background: #FDC836;
+      transform: none;
+    }
+    body.is-night .side-nav__item.is-active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.16);
+      border-bottom: 3px solid #FDC836;
+      box-shadow: 0 4px 14px rgba(253, 200, 54, 0.14);
+    }
+    body.is-night .side-nav__item.is-active:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .side-nav__item--danger {
+      margin-top: 6px;
+      background: #FFF0F1;
+      color: #B4232C;
+    }
+    .side-nav__item--danger:hover {
+      background: #FFE1E4;
+    }
+    body.is-night .side-nav__item--danger {
+      background: rgba(127, 29, 29, 0.58);
+      color: #FFE4E6;
+      border-color: rgba(248, 113, 113, 0.2);
+    }
+    body.is-night .side-nav__item--danger:hover {
+      background: rgba(153, 27, 27, 0.78);
+    }
+
+    .profile-main {
+      width: 100%;
+      display: grid;
+      place-items: center;
+    }
+
+    @media (max-width: 800px) {
+      .profile-shell {
+        grid-template-columns: 1fr;
+        max-width: 640px;
+      }
+      .profile-side {
+        position: static;
+        padding: 14px;
+      }
+      .side-nav__heading {
+        margin: 0 6px 10px;
+      }
+      .side-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .side-nav__item {
+        justify-content: center;
+      }
+      .side-nav__item--danger {
+        margin-top: 0;
+      }
+      .side-nav__item:hover {
+        transform: none;
+      }
+    }
+
+    .profile-card {
+      position: relative;
+      width: min(640px, 100%);
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      border-radius: 34px;
+      padding: 28px 28px 30px;
+      box-shadow: 0 18px 40px rgba(110, 42, 122, 0.14);
+      transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    body.is-night .profile-card {
+      background: rgba(24, 22, 58, 0.48);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Top Card Header with Edit Option */
+    .card-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .card-topbar h1 {
+      margin: 0;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.5rem, 3.5vw, 1.9rem);
+      color: var(--purple-dark);
+      outline: none;
+    }
+    body.is-night .card-topbar h1 {
+      color: #fde047;
+    }
+
+    .edit-btn {
+      min-height: 44px;
+      border: 2px solid #1a1a1a;
+      border-radius: 999px;
+      padding: 9px 22px;
+      background: var(--yellow);
+      color: #1a1a1a;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 var(--yellow-dark);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .edit-btn:hover { transform: translateY(-1px); }
+    .edit-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--yellow-dark);
+    }
+
+    .back-btn {
+      min-height: 44px;
+      border: 2px solid #1a1a1a;
+      border-radius: 999px;
+      padding: 8px 18px;
+      background: #f6efff;
+      color: var(--purple-dark);
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(110, 42, 122, 0.22);
+    }
+    body.is-night .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fde047;
+      border-color: rgba(253, 224, 71, 0.5);
+    }
+
+    /* Profile Avatar Hero */
+    .avatar-hero {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #f6efff 0%, #fff7d6 100%);
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    body.is-night .avatar-hero {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(59, 130, 246, 0.22));
+    }
+
+    .avatar-ring {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #FDC836, #FF6FB5, #5E9BFF, #47D98A);
+      box-shadow: 0 6px 0 rgba(110, 42, 122, 0.18);
+      flex: none;
+    }
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      display: block;
+    }
+
+    .avatar-meta {
+      min-width: 0;
+    }
+    .avatar-meta h2 {
+      margin: 0;
+      font-family: "Fredoka", sans-serif;
+      font-size: 1.55rem;
+      color: #1a1a1a;
+      overflow-wrap: anywhere;
+    }
+    body.is-night .avatar-meta h2 { color: #ffffff; }
+
+    .avatar-meta p {
+      margin: 4px 0 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    body.is-night .avatar-meta p { color: #cbd5e1; }
+
+    /* Profile Details Grid */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 0;
+    }
+
+    .detail-item {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 4px 12px rgba(110, 42, 122, 0.08);
+    }
+    body.is-night .detail-item {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+    }
+
+    .detail-item.is-wide {
+      grid-column: 1 / -1;
+    }
+
+    /* Bold single-letter Fredoka icon squares */
+    .detail-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      line-height: 1;
+      flex: none;
+      border: 1.5px solid rgba(26, 26, 26, 0.14);
+      user-select: none;
+    }
+
+    .detail-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .detail-label {
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--purple-dark);
+    }
+    body.is-night .detail-label {
+      color: #fde047;
+    }
+
+    .detail-value {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    body.is-night .detail-value {
+      color: #ffffff;
+    }
+
+    /* ---------- Edit Profile Form ---------- */
+    .avatar-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #f6efff 0%, #fff7d6 100%);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    body.is-night .avatar-editor-row {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(59, 130, 246, 0.22));
+    }
+
+    .avatar-editor-controls {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .avatar-upload-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .upload-btn {
+      min-height: 44px;
+      border: 2px solid #1a1a1a;
+      border-radius: 999px;
+      padding: 8px 18px;
+      background: var(--blue);
+      color: #ffffff;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--blue-dark);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .upload-btn:hover { transform: translateY(-1px); }
+    .upload-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--blue-dark);
+    }
+
+    .remove-photo-btn {
+      min-height: 44px;
+      border: 2px solid #1a1a1a;
+      border-radius: 999px;
+      padding: 8px 16px;
+      background: var(--error-bg);
+      color: var(--error);
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(190, 18, 60, 0.25);
+    }
+    body.is-night .remove-photo-btn {
+      background: #4c0519;
+      color: #fecdd3;
+      border-color: #fb7185;
+    }
+
+    .avatar-picker-sublabel {
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    body.is-night .avatar-picker-sublabel {
+      color: #cbd5e1;
+    }
+
+    .avatar-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 0;
+    }
+    .avatar-option {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 3px solid transparent;
+      background: #f6efff;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    body.is-night .avatar-option {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .avatar-option img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-option.is-selected {
+      border-color: var(--purple);
+      transform: scale(1.08);
+    }
+    body.is-night .avatar-option.is-selected {
+      border-color: #fde047;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field.is-wide { grid-column: 1 / -1; }
+    .field label {
+      font-family: "Fredoka", sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1e1b2e;
+      padding-left: 0;
+    }
+    body.is-night .field label { color: #fde047; }
+
+    .input-box {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      background: #f5f1fa;
+      border: 2px solid #d8cde8;
+      border-radius: 16px;
+      padding: 0 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    body.is-night .input-box {
+      background: #25294d;
+      border-color: #373c6b;
+    }
+    .input-box:focus-within {
+      background: #ffffff;
+      border-color: #6d28d9;
+      box-shadow: none;
+      transform: none;
+    }
+    body.is-night .input-box:focus-within {
+      background: #1b1e3b;
+      border-color: #c4b5fd;
+    }
+    .input-box.is-invalid {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+    body.is-night .input-box.is-invalid {
+      background: #4c0519;
+      border-color: #fb7185;
+    }
+
+    .input-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: "Nunito", sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #1e1b2e;
+      padding: 10px 0;
+    }
+    body.is-night .input-box input { color: #f8fafc; }
+
+    .form-error {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--error-bg);
+      color: var(--error);
+      border: 2px solid #fda4af;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    body.is-night .form-error {
+      background: #4c0519;
+      color: #fecdd3;
+      border-color: #fb7185;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .save-btn {
+      flex: 1;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 2px solid #1a1a1a;
+      border-radius: 999px;
+      padding: 12px 22px;
+      background: var(--green);
+      color: #1a1a1a;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1.06rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--green-dark);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .save-btn:disabled {
+      opacity: 0.85;
+      cursor: wait;
+    }
+    @keyframes btnSpin {
+      to { transform: rotate(360deg); }
+    }
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 3px solid rgba(26, 26, 26, 0.25);
+      border-top-color: #1a1a1a;
+      animation: btnSpin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes profileShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    #profile-view.is-loading .avatar-ring {
+      background: linear-gradient(110deg, rgba(154, 63, 163, 0.16) 25%, rgba(255, 255, 255, 0.8) 45%, rgba(154, 63, 163, 0.16) 65%);
+      background-size: 200% 100%;
+      animation: profileShimmer 1.3s ease-in-out infinite;
+    }
+    #profile-view.is-loading #view-avatar {
+      opacity: 0;
+    }
+    #profile-view.is-loading #view-username,
+    #profile-view.is-loading #view-location,
+    #profile-view.is-loading .detail-value {
+      color: transparent !important;
+      user-select: none;
+      border-radius: 999px;
+      min-width: 120px;
+      background: linear-gradient(110deg, rgba(154, 63, 163, 0.12) 25%, rgba(255, 255, 255, 0.82) 45%, rgba(154, 63, 163, 0.12) 65%);
+      background-size: 200% 100%;
+      animation: profileShimmer 1.3s ease-in-out infinite;
+    }
+    body.is-night #profile-view.is-loading .avatar-ring,
+    body.is-night #profile-view.is-loading #view-username,
+    body.is-night #profile-view.is-loading #view-location,
+    body.is-night #profile-view.is-loading .detail-value {
+      background: linear-gradient(110deg, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.22) 45%, rgba(255, 255, 255, 0.08) 65%);
+      background-size: 200% 100%;
+    }
+    .save-btn:hover { transform: translateY(-1px); }
+    .save-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--green-dark);
+    }
+
+    .cancel-btn {
+      min-height: 48px;
+      border: 2px solid #1a1a1a;
+      border-radius: 999px;
+      padding: 12px 22px;
+      background: #ffffff;
+      color: #1a1a1a;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    /* Accessible Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 0.94rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 40;
+    }
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 620px) {
+      .nav { padding: 14px 16px 8px; }
+      .profile-card {
+        padding: 22px 18px 24px;
+        border-radius: 28px;
+      }
+      .details-grid, .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .avatar-hero, .avatar-editor-row {
+        justify-content: center;
+        text-align: center;
+      }
+      .avatar-upload-actions, .avatar-picker {
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative Background Clouds, Squiggles & Night Stars -->
+  <svg class="bg-doodles" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="day-clouds">
+      <g fill="#ffffff" fill-opacity="0.34" transform="translate(100, 120)">
+        <circle cx="34" cy="40" r="24" /><circle cx="64" cy="30" r="30" /><circle cx="98" cy="38" r="24" />
+        <rect x="30" y="38" width="72" height="26" rx="13" />
+      </g>
+      <g fill="#ffffff" fill-opacity="0.28" transform="translate(940, 170) scale(1.1)">
+        <circle cx="34" cy="40" r="24" /><circle cx="64" cy="30" r="30" /><circle cx="98" cy="38" r="24" />
+        <rect x="30" y="38" width="72" height="26" rx="13" />
+      </g>
+      <path d="M 140 640 Q 158 620, 176 640 T 212 640 T 248 640" fill="none" stroke="#FDC836" stroke-opacity="0.5" stroke-width="8" stroke-linecap="round" />
+      <path d="M 940 620 Q 958 602, 976 620 T 1012 620" fill="none" stroke="#FF6FB5" stroke-opacity="0.45" stroke-width="8" stroke-linecap="round" />
+      <circle cx="240" cy="340" r="14" fill="#FF8A4C" fill-opacity="0.32" />
+      <circle cx="980" cy="410" r="16" fill="#47F08D" fill-opacity="0.34" />
+    </g>
+    <g class="night-stars">
+      <circle cx="1050" cy="125" r="46" fill="#FFF3B0" fill-opacity="0.92" />
+      <circle cx="1072" cy="112" r="40" fill="#141336" />
+      <circle class="star-twinkle" cx="140" cy="140" r="3.5" fill="#FFF8D6" />
+      <circle class="star-twinkle" cx="310" cy="95" r="2.8" fill="#ffffff" style="animation-delay:0.5s" />
+      <circle class="star-twinkle" cx="490" cy="160" r="3.2" fill="#FFF8D6" style="animation-delay:1.1s" />
+      <circle class="star-twinkle" cx="760" cy="110" r="3.6" fill="#ffffff" style="animation-delay:0.3s" />
+      <circle class="star-twinkle" cx="210" cy="520" r="3" fill="#FFF8D6" style="animation-delay:0.8s" />
+      <circle class="star-twinkle" cx="980" cy="540" r="3.5" fill="#ffffff" style="animation-delay:1.4s" />
+    </g>
+  </svg>
+
+  <!-- Navbar -->
+  <header class="nav">
+    <a class="logo" href="index.html" aria-label="SOLO Home">
+      <span class="logo__char" style="color:#FDC836">S</span>
+      <span class="logo__char" style="color:#5E9BFF">O</span>
+      <span class="logo__char" style="color:#FF8A4C">L</span>
+      <span class="logo__char" style="color:#47D98A">O</span>
+    </a>
+    <div class="nav-actions">
+      <a class="nav-link" href="lessons.html">Lessons</a>
+      <button type="button" class="theme-pill" id="theme-toggle" aria-pressed="false">🌙 Night</button>
+    </div>
+  </header>
+
+  <main class="profile-stage">
+    <div class="profile-shell">
+      <aside class="profile-side" aria-label="Menu">
+        <p class="side-nav__heading">Menu</p>
+        <nav class="side-nav">
+          <button type="button" class="side-nav__item is-active" id="side-my-profile-btn" aria-current="page">My profile</button>
+          <button type="button" class="side-nav__item" id="side-edit-profile-btn">Edit profile</button>
+          <a class="side-nav__item" href="lessons.html">Lessons</a>
+          <button type="button" class="side-nav__item side-nav__item--danger" id="side-signout-btn">Sign out</button>
+        </nav>
+      </aside>
+
+      <div class="profile-main">
+        <!-- ========== VIEW 1: MY PROFILE ========== -->
+    <section class="profile-card" id="profile-view" aria-labelledby="profile-heading">
+      <div class="card-topbar">
+        <h1 id="profile-heading" tabindex="-1">My profile</h1>
+        <button type="button" class="edit-btn" id="open-edit-btn">Edit profile</button>
+      </div>
+
+      <div class="avatar-hero">
+        <div class="avatar-ring">
+          <img id="view-avatar" src="https://placehold.co/180x180/FDC836/1a1a1a?text=Maya" alt="User profile photo" />
+        </div>
+        <div class="avatar-meta">
+          <h2 id="view-username">Maya Lin</h2>
+          <p id="view-location">Salem, India</p>
+        </div>
+      </div>
+
+      <dl class="details-grid" aria-label="Profile details">
+        <div class="detail-item is-wide">
+          <div class="detail-icon" style="background:#FDC836;color:#1a1a1a" aria-hidden="true">U</div>
+          <div class="detail-text">
+            <dt class="detail-label">Username</dt>
+            <dd class="detail-value" id="val-username">Maya Lin</dd>
+          </div>
+        </div>
+
+        <div class="detail-item is-wide">
+          <div class="detail-icon" style="background:#5E9BFF;color:#ffffff" aria-hidden="true">E</div>
+          <div class="detail-text">
+            <dt class="detail-label">Email</dt>
+            <dd class="detail-value" id="val-mail">maya.lin@solokids.com</dd>
+          </div>
+        </div>
+
+        <div class="detail-item is-wide">
+          <div class="detail-icon" style="background:#FF8A4C;color:#1a1a1a" aria-hidden="true">P</div>
+          <div class="detail-text">
+            <dt class="detail-label">Phone number</dt>
+            <dd class="detail-value" id="val-phone">+91 98765 43210</dd>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-icon" style="background:#47D98A;color:#1a1a1a" aria-hidden="true">C</div>
+          <div class="detail-text">
+            <dt class="detail-label">City</dt>
+            <dd class="detail-value" id="val-city">Salem</dd>
+          </div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-icon" style="background:#B07CE8;color:#ffffff" aria-hidden="true">C</div>
+          <div class="detail-text">
+            <dt class="detail-label">Country</dt>
+            <dd class="detail-value" id="val-country">India</dd>
+          </div>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ========== VIEW 2: EDIT PROFILE ========== -->
+    <section class="profile-card" id="edit-view" hidden aria-labelledby="edit-heading">
+      <div class="card-topbar">
+        <h1 id="edit-heading" tabindex="-1">Edit profile</h1>
+        <button type="button" class="back-btn" id="cancel-edit-top">Back to profile</button>
+      </div>
+
+      <form id="edit-form" novalidate>
+        <div class="field" style="margin-bottom:8px">
+          <label id="avatar-picker-label">Profile picture</label>
+        </div>
+        <div class="avatar-editor-row">
+          <div class="avatar-ring">
+            <img id="edit-avatar-preview" src="https://placehold.co/180x180/FDC836/1a1a1a?text=Maya" alt="Current profile picture preview" />
+          </div>
+          <div class="avatar-editor-controls">
+            <div class="avatar-upload-actions">
+              <input id="photo-upload-input" type="file" accept="image/*" hidden />
+              <button type="button" class="upload-btn" id="upload-photo-btn">Upload photo</button>
+              <button type="button" class="remove-photo-btn" id="remove-photo-btn" hidden>Remove</button>
+            </div>
+            <p class="avatar-picker-sublabel">Or choose a preset avatar</p>
+            <div class="avatar-picker" id="avatar-picker" role="group" aria-labelledby="avatar-picker-label"></div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field is-wide">
+            <label for="inp-username">Username</label>
+            <div class="input-box" id="box-username">
+              <input id="inp-username" type="text" autocomplete="name" required />
+            </div>
+          </div>
+
+          <div class="field is-wide">
+            <label for="inp-mail">Email</label>
+            <div class="input-box" id="box-mail">
+              <input id="inp-mail" type="email" autocomplete="email" required />
+            </div>
+          </div>
+
+          <div class="field is-wide">
+            <label for="inp-phone">Phone number (optional)</label>
+            <div class="input-box" id="box-phone">
+              <input id="inp-phone" type="tel" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inp-city">City (optional)</label>
+            <div class="input-box" id="box-city">
+              <input id="inp-city" type="text" autocomplete="address-level2" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inp-country">Country (optional)</label>
+            <div class="input-box" id="box-country">
+              <input id="inp-country" type="text" autocomplete="country-name" />
+            </div>
+          </div>
+        </div>
+
+        <p class="form-error" id="form-error" role="alert" aria-live="polite" hidden></p>
+
+        <div class="form-actions">
+          <button type="submit" class="save-btn">Save changes</button>
+          <button type="button" class="cancel-btn" id="cancel-edit-btn">Cancel</button>
+        </div>
+      </form>
+    </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Changes saved</div>
+
+  <script type="module">
+    import { signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { auth } from './firebase.js';
+    import { requireAuth, watchAuth, getUserProfile, updateUserProfile } from './auth-service.js';
+
+    const STORAGE_KEY = 'solo_kids_profile_exact_v1';
+    let currentUid = null;
+
+    const AVATARS = [
+      { label: 'Maya', url: 'https://placehold.co/180x180/FDC836/1a1a1a?text=Maya' },
+      { label: 'Star', url: 'https://placehold.co/180x180/5E9BFF/ffffff?text=Star' },
+      { label: 'Cub',  url: 'https://placehold.co/180x180/FF8A4C/1a1a1a?text=Cub' },
+      { label: 'Frog', url: 'https://placehold.co/180x180/47D98A/1a1a1a?text=Frog' },
+      { label: 'Joy',  url: 'https://placehold.co/180x180/FF6FB5/ffffff?text=Joy' },
+      { label: 'Sky',  url: 'https://placehold.co/180x180/B07CE8/ffffff?text=Sky' },
+    ];
+
+    const DEFAULT_STATE = {
+      avatar: AVATARS[0].url,
+      user_name: 'Maya Lin',
+      mail: 'maya.lin@solokids.com',
+      phone_no: '+91 98765 43210',
+      city: 'Salem',
+      country: 'India',
+    };
+
+    const loadState = () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return { ...DEFAULT_STATE };
+        const parsed = JSON.parse(saved);
+        return { ...DEFAULT_STATE, ...parsed };
+      } catch (err) {
+        return { ...DEFAULT_STATE };
+      }
+    };
+
+    const saveState = (next) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch (err) {
+        // Storage unavailable; updates still apply in memory
+      }
+    };
+
+    const state = loadState();
+    let draftAvatar = state.avatar;
+    let toastTimer = null;
+
+    const profileView = document.getElementById('profile-view');
+    const editView = document.getElementById('edit-view');
+    const profileHeading = document.getElementById('profile-heading');
+    const editHeading = document.getElementById('edit-heading');
+    const editAvatarPreview = document.getElementById('edit-avatar-preview');
+    const photoUploadInput = document.getElementById('photo-upload-input');
+    const uploadPhotoBtn = document.getElementById('upload-photo-btn');
+    const removePhotoBtn = document.getElementById('remove-photo-btn');
+    const avatarPicker = document.getElementById('avatar-picker');
+    const formError = document.getElementById('form-error');
+    const toast = document.getElementById('toast');
+
+    const inputs = {
+      user_name: document.getElementById('inp-username'),
+      mail: document.getElementById('inp-mail'),
+      phone_no: document.getElementById('inp-phone'),
+      city: document.getElementById('inp-city'),
+      country: document.getElementById('inp-country'),
+    };
+
+    const boxes = {
+      user_name: document.getElementById('box-username'),
+      mail: document.getElementById('box-mail'),
+      phone_no: document.getElementById('box-phone'),
+      city: document.getElementById('box-city'),
+      country: document.getElementById('box-country'),
+    };
+
+    const showToast = (message) => {
+      toast.textContent = message;
+      toast.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-show'), 2400);
+    };
+
+    const clearValidation = () => {
+      formError.hidden = true;
+      formError.textContent = '';
+      Object.keys(inputs).forEach((key) => {
+        inputs[key].removeAttribute('aria-invalid');
+        boxes[key].classList.remove('is-invalid');
+      });
+    };
+
+    const setFieldError = (key, message) => {
+      inputs[key].setAttribute('aria-invalid', 'true');
+      boxes[key].classList.add('is-invalid');
+      formError.textContent = message;
+      formError.hidden = false;
+      inputs[key].focus();
+    };
+
+    const renderProfile = () => {
+      const avatarImg = document.getElementById('view-avatar');
+      avatarImg.src = state.avatar || AVATARS[0].url;
+      avatarImg.alt = `${state.user_name} profile photo`;
+      document.getElementById('view-username').textContent = state.user_name;
+      const loc = [state.city, state.country].filter(Boolean).join(', ');
+      document.getElementById('view-location').textContent = loc || 'Location not set';
+      document.getElementById('val-username').textContent = state.user_name;
+      document.getElementById('val-mail').textContent = state.mail;
+      document.getElementById('val-phone').textContent = state.phone_no || 'Not set';
+      document.getElementById('val-city').textContent = state.city || 'Not set';
+      document.getElementById('val-country').textContent = state.country || 'Not set';
+    };
+
+    const isPresetAvatar = (url) => AVATARS.some((item) => item.url === url);
+
+    const syncEditAvatarPreview = () => {
+      editAvatarPreview.src = draftAvatar;
+      removePhotoBtn.hidden = isPresetAvatar(draftAvatar);
+    };
+
+    const renderAvatarPicker = () => {
+      avatarPicker.innerHTML = '';
+      AVATARS.forEach((item) => {
+        const isSelected = item.url === draftAvatar;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `avatar-option${isSelected ? ' is-selected' : ''}`;
+        btn.setAttribute('aria-pressed', String(isSelected));
+        btn.setAttribute('aria-label', `Select ${item.label} avatar`);
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = '';
+        btn.appendChild(img);
+        btn.addEventListener('click', () => {
+          draftAvatar = item.url;
+          photoUploadInput.value = '';
+          syncEditAvatarPreview();
+          renderAvatarPicker();
+        });
+        avatarPicker.appendChild(btn);
+      });
+    };
+
+    uploadPhotoBtn.addEventListener('click', () => {
+      photoUploadInput.click();
+    });
+
+    photoUploadInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        formError.textContent = 'Choose an image file (PNG, JPG, or WebP).';
+        formError.hidden = false;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        draftAvatar = ev.target.result;
+        formError.hidden = true;
+        formError.textContent = '';
+        syncEditAvatarPreview();
+        renderAvatarPicker();
+      };
+      reader.onerror = () => {
+        formError.textContent = 'Could not read that image file. Try another photo.';
+        formError.hidden = false;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removePhotoBtn.addEventListener('click', () => {
+      draftAvatar = AVATARS[0].url;
+      photoUploadInput.value = '';
+      syncEditAvatarPreview();
+      renderAvatarPicker();
+    });
+
+    const sideMyProfileBtn = document.getElementById('side-my-profile-btn');
+    const sideEditProfileBtn = document.getElementById('side-edit-profile-btn');
+    const sideSignOutBtn = document.getElementById('side-signout-btn');
+
+    const syncSideMenuState = (activeView) => {
+      const isEdit = activeView === 'edit';
+      sideMyProfileBtn.classList.toggle('is-active', !isEdit);
+      sideEditProfileBtn.classList.toggle('is-active', isEdit);
+      if (isEdit) {
+        sideEditProfileBtn.setAttribute('aria-current', 'page');
+        sideMyProfileBtn.removeAttribute('aria-current');
+      } else {
+        sideMyProfileBtn.setAttribute('aria-current', 'page');
+        sideEditProfileBtn.removeAttribute('aria-current');
+      }
+    };
+
+    const openEdit = () => {
+      clearValidation();
+      draftAvatar = state.avatar;
+      photoUploadInput.value = '';
+      inputs.user_name.value = state.user_name;
+      inputs.mail.value = state.mail;
+      inputs.phone_no.value = state.phone_no;
+      inputs.city.value = state.city;
+      inputs.country.value = state.country;
+      syncEditAvatarPreview();
+      renderAvatarPicker();
+      profileView.hidden = true;
+      editView.hidden = false;
+      syncSideMenuState('edit');
+      editHeading.focus();
+    };
+
+    const closeEdit = () => {
+      clearValidation();
+      editView.hidden = true;
+      profileView.hidden = false;
+      syncSideMenuState('profile');
+      profileHeading.focus();
+    };
+
+    sideMyProfileBtn.addEventListener('click', closeEdit);
+    sideEditProfileBtn.addEventListener('click', openEdit);
+    sideSignOutBtn.addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+      } catch (err) {
+        console.warn('Sign out error:', err);
+      }
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {}
+      window.location.href = 'SOLO Kids Login Page (1).html';
+    });
+
+    document.getElementById('open-edit-btn').addEventListener('click', openEdit);
+    document.getElementById('cancel-edit-top').addEventListener('click', closeEdit);
+    document.getElementById('cancel-edit-btn').addEventListener('click', closeEdit);
+
+    document.getElementById('edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearValidation();
+
+      const nextName = inputs.user_name.value.trim();
+      const nextMail = inputs.mail.value.trim();
+      const nextPhone = inputs.phone_no.value.trim();
+      const nextCity = inputs.city.value.trim();
+      const nextCountry = inputs.country.value.trim();
+
+      if (!nextName) {
+        setFieldError('user_name', 'Enter your username.');
+        return;
+      }
+      if (!nextMail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextMail)) {
+        setFieldError('mail', 'Enter a valid email address.');
+        return;
+      }
+
+      const saveBtn = e.currentTarget.querySelector('.save-btn');
+      const prevSaveHtml = saveBtn ? saveBtn.innerHTML : 'Save changes';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span><span>Saving…</span>';
+      }
+      try {
+        if (currentUid) {
+          await updateUserProfile(currentUid, {
+            user_name: nextName,
+            email_id: nextMail,
+            phone_no: nextPhone,
+            city: nextCity,
+            country: nextCountry,
+            profile_img: draftAvatar
+          });
+        }
+      } catch (err) {
+        formError.textContent = err.message || 'Could not save profile to Firestore.';
+        formError.hidden = false;
+        return;
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = prevSaveHtml;
+        }
+      }
+
+      state.avatar = draftAvatar;
+      state.user_name = nextName;
+      state.mail = nextMail;
+      state.phone_no = nextPhone;
+      state.city = nextCity;
+      state.country = nextCountry;
+
+      saveState(state);
+      renderProfile();
+      closeEdit();
+      showToast('Changes saved');
+    });
+
+    // Day / Night Theme Toggle
+    const themeToggle = document.getElementById('theme-toggle');
+    themeToggle.addEventListener('click', () => {
+      const isNight = document.body.classList.toggle('is-night');
+      themeToggle.textContent = isNight ? '☀️ Day' : '🌙 Night';
+      themeToggle.setAttribute('aria-pressed', String(isNight));
+    });
+
+    renderProfile();
+    if (window.location.hash === '#edit') openEdit();
+
+    profileView.classList.add('is-loading');
+    requireAuth('SOLO Kids Login Page (1).html').then((authedUser) => {
+      if (!authedUser) return;
+      watchAuth(async (user) => {
+        if (!user) {
+          window.location.replace('SOLO Kids Login Page (1).html');
+          return;
+        }
+        currentUid = user.uid;
+        try {
+          const docData = await getUserProfile(user.uid);
+          if (docData) {
+            state.user_name = docData.user_name || user.displayName || state.user_name;
+            state.mail = docData.email_id || user.email || state.mail;
+            state.phone_no = docData.phone_no ? String(docData.phone_no) : '';
+            state.city = docData.city || '';
+            state.country = docData.country || '';
+            state.avatar = docData.profile_img || user.photoURL || AVATARS[0].url;
+            saveState(state);
+            renderProfile();
+            if (window.location.hash === '#edit') openEdit();
+          }
+        } catch (err) {
+          console.warn('Could not load Firestore profile:', err);
+        } finally {
+          profileView.classList.remove('is-loading');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

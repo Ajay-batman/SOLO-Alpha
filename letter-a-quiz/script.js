@@ -1,7 +1,21 @@
-// Questions come from questions.js. Build the lookup the game uses: IMAGES[n] = {left: wrong picture, right: A picture}
+// Dynamic lesson/letter config from URL (?lesson=Alphabets&letter=A), with local questions.js fallback
+const urlParams = new URLSearchParams(location.search);
+const ACTIVE_LESSON = (urlParams.get('lesson') || 'Alphabets').trim();
+const ACTIVE_LETTER = (
+  urlParams.get('letter') ||
+  (location.pathname.match(/letter-([a-z])-quiz\/[^/]*$/i)?.[1] || 'A')
+).trim().toUpperCase();
+
 const IMAGES = {};
-QUESTIONS.forEach((q,i)=>{ IMAGES[i+1] = {right:q.correct, left:q.other}; });
-const TOTAL = QUESTIONS.length;
+let TOTAL = 0;
+function applyQuestions(list){
+  Object.keys(IMAGES).forEach((k) => delete IMAGES[k]);
+  list.forEach((q, i) => { IMAGES[i + 1] = { right: q.correct, left: q.other }; });
+  TOTAL = list.length;
+}
+if (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) && QUESTIONS.length && ACTIVE_LETTER === 'A') {
+  applyQuestions(QUESTIONS);
+}
 const CHEERS = ["Awesome!","Great job!","Hooray!","You got it!","Well done!","Super!","Fantastic!","Yay! Correct!"];
 const CHEER_WORDS_SHOWN_AS = w => w.toUpperCase();
 const $ = s => document.querySelector(s);
@@ -59,6 +73,8 @@ const CHEER_AUDIO = {
   'Yay! Correct!': AUDIO_DIR + 'cheer_yay_correct.mp3.mp3'
 };
 const FINISH_AUDIO = AUDIO_DIR + 'finish.mp3.mp3';
+const WRONG_AUDIO = AUDIO_DIR + 'ah-ah-ah-sound-effect(wrong answer sound).mp3';
+const ACHIEVEMENT_AUDIO = AUDIO_DIR + 'achivement-sound.mp3';
 const clipCache = {};
 let activeClip = null;
 let voices = [], pickedVoice = null;
@@ -75,16 +91,36 @@ function speakFallback(text){
   if(pickedVoice) u.voice = pickedVoice;
   speechSynthesis.speak(u);
 }
-function playClip(src, fallbackText){
+function playClip(src, fallbackText, onEnded){
   silence();
   if(muted) return;
-  if(!src){ speakFallback(fallbackText); return; }
+  if(!src){
+    if(fallbackText) speakFallback(fallbackText);
+    if(onEnded) onEnded();
+    return;
+  }
   let clip = clipCache[src];
   if(!clip){ clip = new Audio(src); clip.preload = 'auto'; clipCache[src] = clip; }
   clip.currentTime = 0;
+  clip.onended = onEnded ? () => { clip.onended = null; onEnded(); } : null;
   activeClip = clip;
   const p = clip.play();
-  if(p && typeof p.catch === 'function'){ p.catch(()=>speakFallback(fallbackText)); }
+  if(p && typeof p.catch === 'function'){
+    p.catch(()=>{
+      clip.onended = null;
+      if(fallbackText) speakFallback(fallbackText);
+      if(onEnded) onEnded();
+    });
+  }
+}
+function playSfxClip(src, fallbackFn){
+  if(muted) return;
+  if(!src){ if(fallbackFn) fallbackFn(); return; }
+  let clip = clipCache[src];
+  if(!clip){ clip = new Audio(src); clip.preload = 'auto'; clipCache[src] = clip; }
+  clip.currentTime = 0;
+  const p = clip.play();
+  if(p && typeof p.catch === 'function'){ p.catch(()=>{ if(fallbackFn) fallbackFn(); }); }
 }
 let cheerBag = [], lastCheer = null;
 function nextCheerWord(){
@@ -107,7 +143,7 @@ function cheer(){
   return word;
 }
 function silence(){
-  if(activeClip){ try{ activeClip.pause(); activeClip.currentTime = 0; }catch(e){} activeClip = null; }
+  if(activeClip){ try{ activeClip.onended = null; activeClip.pause(); activeClip.currentTime = 0; }catch(e){} activeClip = null; }
   try{ if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel(); }catch(e){}
 }
 /* warm the speech engine on the first tap so the first cheer isn't late */
@@ -195,9 +231,24 @@ const MOUTH = {smile:'M48 80 Q60 94 72 80', open:'M46 78 Q60 102 74 78 Z', oops:
 function mouth(kind){ const m=$('#mouth'); m.setAttribute('d',MOUTH[kind]); m.setAttribute('fill', kind==='open'?'#FF6B6B':'none'); }
 function setMascot(cls){ const m=$('#mascot'); m.classList.remove('cheer','oops'); void m.getBoundingClientRect(); if(cls) m.classList.add(cls); }
 
+let savedFinishedCount = 0;
+
+function loadSavedProgress(){
+  import('../landing-page/progress-service.js')
+    .then(({ getLetterFinishedTask }) =>
+      getLetterFinishedTask({ lesson_name: ACTIVE_LESSON, letter_name: ACTIVE_LETTER })
+    )
+    .then((count) => {
+      savedFinishedCount = Number(count) || 0;
+      drawStars();
+    })
+    .catch(() => {});
+}
+
 function drawStars(){
+  const prevDone = Math.min(savedFinishedCount, TOTAL);
   $('#stars').innerHTML = Array.from({length:TOTAL},(_,i)=>
-    STAR.replace('class="star"',`class="star ${i<idx?'on':''} ${i===idx?'now':''}"`)).join('');
+    STAR.replace('class="star"',`class="star ${i<prevDone?'done-prev':''} ${i<idx?'on':''} ${i===idx?'now':''}"`)).join('');
 }
 function newGame(){
   order = Array.from({length:TOTAL},()=>Math.random()<.5?'left':'right'); // side holding the correct picture
@@ -220,6 +271,19 @@ function render(){
   // preload next question's images so the switch is instant
   if(IMAGES[q+1]) [IMAGES[q+1].left,IMAGES[q+1].right].forEach(u=>{const i=new Image();i.src=u;});
 }
+function trackFinishedTask(){
+  import('../landing-page/progress-service.js')
+    .then(({ incrementLetterTask }) =>
+      incrementLetterTask({ lesson_name: ACTIVE_LESSON, letter_name: ACTIVE_LETTER })
+    )
+    .then((res) => {
+      if (res?.updated && typeof res.finsihed_task === 'number') {
+        savedFinishedCount = res.finsihed_task;
+        drawStars();
+      }
+    })
+    .catch((err) => console.warn('Progress task update skipped:', err));
+}
 function answer(btn){
   if(locked) return;
   const side = btn.dataset.side;
@@ -231,10 +295,10 @@ function answer(btn){
     if(firstTry[idx] === undefined) firstTry[idx] = true;
     const last = idx === TOTAL-1;
     $('#actions').innerHTML = `<span class="msg good">🌟 Awesome! Correct! 🌟</span><button class="btn" id="next">${last?'Finish':'Next'} ${ARROW}</button>`;
-    $('#next').addEventListener('click',()=>{ silence(); fxl.innerHTML = ''; sfx.next(); idx++; idx>=TOTAL ? finish() : render(); });
+    $('#next').addEventListener('click',()=>{ trackFinishedTask(); silence(); fxl.innerHTML = ''; sfx.next(); idx++; idx>=TOTAL ? finish() : render(); });
     $('#next').focus({preventScroll:true});
   } else {
-    sfx.bad(); firstTry[idx] = false;
+    playSfxClip(WRONG_AUDIO, () => sfx.bad()); firstTry[idx] = false;
     btn.classList.remove('bad'); void btn.offsetWidth; btn.classList.add('bad');
     mouth('oops'); setMascot('oops');
     $('#actions').innerHTML = `<span class="msg bad">Oops! Try the other one</span>`;
@@ -246,25 +310,120 @@ function finish(){
   $('#game').classList.add('hidden'); $('#finish').classList.remove('hidden');
   $('#donestars').innerHTML = Array.from({length:TOTAL},()=>STAR.replace('class="star"','class="star on"')).join('');
   confetti(180); setTimeout(()=>confetti(120),500); balloons(16); chocolates(26); papers(50); clapHands(); clapSound();
-  if(!muted) playClip(FINISH_AUDIO, 'Fantastic work! You did it!');
+  if(!muted){
+    playClip(ACHIEVEMENT_AUDIO, '', () => {
+      if(!muted) playClip(FINISH_AUDIO, 'Fantastic work! You did it!');
+    });
+  }
   sfx.good();
 }
+function applyLessonChrome(promptText){
+  document.title = `Letter ${ACTIVE_LETTER} Picture Quiz`;
+  const logoEl = $('.logo');
+  if (logoEl) logoEl.textContent = ACTIVE_LETTER;
+  const bigAEl = $('.bigA');
+  if (bigAEl) bigAEl.textContent = ACTIVE_LETTER;
+  const finishTextEl = $('#finish p');
+  if (finishTextEl) finishTextEl.textContent = `All pictures with the letter ${ACTIVE_LETTER} found!`;
+
+  const headingEl = $('.bubble h1');
+  if (headingEl) {
+    const text = promptText || `Which picture starts with ${ACTIVE_LETTER}?`;
+    const escaped = text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    headingEl.innerHTML = escaped.replace(new RegExp(`\\b(${ACTIVE_LETTER})\\b`), '<b>$1</b>');
+  }
+}
+
 const nextLetterBtn = $('#nextLetter');
 if(nextLetterBtn){
-  const m = location.pathname.match(/letter-([a-z])-quiz\/[^/]*$/i);
-  if(m){
-    const code = m[1].toLowerCase().charCodeAt(0);
-    if(code < 122){
-      const next = String.fromCharCode(code + 1);
-      nextLetterBtn.href = `../letter-${next}-quiz/index.html`;
-      nextLetterBtn.innerHTML = `Next: Letter ${next.toUpperCase()} ${ARROW}`;
-    } else {
-      nextLetterBtn.href = '../landing-page/lessons.html';
-      nextLetterBtn.innerHTML = `All Lessons ${ARROW}`;
-    }
+  const code = ACTIVE_LETTER.toLowerCase().charCodeAt(0);
+  if(code >= 97 && code < 122){
+    const next = String.fromCharCode(code + 1).toUpperCase();
+    nextLetterBtn.href = `?lesson=${encodeURIComponent(ACTIVE_LESSON)}&letter=${next}`;
+    nextLetterBtn.innerHTML = `Next: Letter ${next} ${ARROW}`;
+  } else {
+    nextLetterBtn.href = '../landing-page/lessons.html#alphabet';
+    nextLetterBtn.innerHTML = `All Lessons ${ARROW}`;
   }
 }
 $('#again').addEventListener('click',()=>{ silence(); newGame(); });
 function paintMute(){ $('#mute').innerHTML = muted ? ICON_OFF : ICON_ON; }
 $('#mute').addEventListener('click',()=>{ muted=!muted; try{localStorage.setItem('qmute',muted?'1':'0');}catch(e){} if(muted) silence(); paintMute(); });
-paintMute(); newGame();
+
+const exitModal = $('#exitModal');
+const exitBtn = $('#exitBtn');
+const exitYes = $('#exitYes');
+const exitNo = $('#exitNo');
+function closeExitModal(){
+  if(!exitModal) return;
+  exitModal.classList.add('hidden');
+  exitBtn?.focus({preventScroll:true});
+}
+if(exitBtn && exitModal){
+  exitBtn.addEventListener('click',()=>{
+    exitModal.classList.remove('hidden');
+    exitNo?.focus({preventScroll:true});
+  });
+  exitNo?.addEventListener('click', closeExitModal);
+  exitYes?.addEventListener('click',()=>{
+    silence();
+    window.location.href = '../landing-page/lessons.html#alphabet';
+  });
+  exitModal.addEventListener('click',(e)=>{ if(e.target === exitModal) closeExitModal(); });
+  document.addEventListener('keydown',(e)=>{
+    if(e.key === 'Escape' && !exitModal.classList.contains('hidden')) closeExitModal();
+  });
+}
+
+paintMute();
+applyLessonChrome();
+
+function showQuizSkeleton(){
+  if (!TOTAL) {
+    $('#stars').innerHTML = Array.from({length:6},()=>STAR).join('');
+  } else {
+    drawStars();
+  }
+  $('#choices').innerHTML = `
+    <div class="card-skeleton" aria-hidden="true"><div class="card-skeleton__inner"></div></div>
+    <div class="card-skeleton" aria-hidden="true"><div class="card-skeleton__inner"></div></div>`;
+  $('#actions').innerHTML = `<div class="hint skeleton-pill" role="status" aria-live="polite">Loading quiz…</div>`;
+}
+
+async function initQuiz(){
+  showQuizSkeleton();
+  try {
+    const { requireAuth } = await import('../landing-page/auth-service.js');
+    const authedUser = await requireAuth('../landing-page/SOLO Kids Login Page (1).html');
+    if (!authedUser) return;
+  } catch (err) {
+    window.location.replace('../landing-page/SOLO Kids Login Page (1).html');
+    return;
+  }
+  try {
+    const { fetchLessonQuestions } = await import('../landing-page/lesson-service.js');
+    const lessonData = await fetchLessonQuestions({
+      lesson: ACTIVE_LESSON,
+      letter_name: ACTIVE_LETTER,
+      assetPrefix: '../'
+    });
+    if (lessonData && lessonData.questions.length) {
+      applyQuestions(lessonData.questions);
+      applyLessonChrome(lessonData.prompt);
+      newGame();
+      loadSavedProgress();
+      return;
+    }
+  } catch (err) {
+    console.warn('Could not fetch Firestore Lesson, using local fallback if available:', err);
+  }
+
+  if (TOTAL > 0) {
+    newGame();
+    loadSavedProgress();
+  } else {
+    $('#choices').innerHTML = `<div class="msg bad" style="grid-column:1/-1">No questions found in Firestore for ${ACTIVE_LESSON} (${ACTIVE_LETTER}) yet.</div>`;
+  }
+}
+
+initQuiz();

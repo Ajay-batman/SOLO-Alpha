@@ -289,7 +289,7 @@ function buildAlphabetGalleryItems() {
       description: `Letter ${letter} — Tap or drag to explore all 26 letters.`,
       letter,
       word,
-      href: `../letter-${letter.toLowerCase()}-quiz/index.html`,
+      href: `../letter-a-quiz/index.html?lesson=Alphabets&letter=${letter}`,
     };
   });
 }
@@ -2300,6 +2300,7 @@ function CircularGallery({
   openOnClick = true,
   intro = true,
   onItemClick,
+  onCardNavigate,
   onActiveChange,
   dpr,
   className = '',
@@ -2336,6 +2337,7 @@ function CircularGallery({
     openOnClick,
     intro,
     onItemClick,
+    onCardNavigate,
     onActiveChange,
     dpr,
   };
@@ -2956,7 +2958,14 @@ function CircularGallery({
         setSlot(card.slot);
         return;
       }
-      if (state.open > 0.5 && card.slot === state.active) { if (card.item?.href) { window.location.href = card.item.href; } else { close(); } }
+      if (state.open > 0.5 && card.slot === state.active) {
+        if (card.item?.href) {
+          if (s.onCardNavigate) s.onCardNavigate(card.item, card.index);
+          else window.location.href = card.item.href;
+        } else {
+          close();
+        }
+      }
       else openSlot(card.slot);
     };
 
@@ -3972,6 +3981,177 @@ const LOGO_LETTERS = [
   { char: 'O', color: '#47D98A' },
 ];
 
+function ComingSoonWebPopup({ data, onClose }) {
+  const matterReady = useMatterLibrary();
+  const moverRef = useRef(null);
+  const strandRef = useRef(null);
+  const strandOutlineRef = useRef(null);
+  const frontWebRef = useRef(null);
+  const [cover] = useState(() => scWeave([125, 12], scRing([125, 12], 8, () => 18 + Math.random() * 6, 0.25), 2));
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  useEffect(() => {
+    const mover = moverRef.current;
+    const strand = strandRef.current;
+    const strandOutline = strandOutlineRef.current;
+    const frontWeb = frontWebRef.current;
+    if (!mover || !strand || !strandOutline || !frontWeb) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const cardW = Math.min(250, vw - 32);
+    const cardH = mover.offsetHeight || 146;
+    const ax = data.ax;
+    const ay = data.ay;
+    const dropX = vw > ax + 190 ? Math.min(vw - cardW / 2 - 24, ax + 175) : vw / 2;
+    const catchY = Math.min(vh - cardH / 2 - 28, Math.max(ay + 95, vh * 0.56));
+    const attachLocal = { x: 0, y: -cardH * 0.42 };
+
+    const setStrand = (d) => {
+      strand.setAttribute('d', d);
+      strandOutline.setAttribute('d', d);
+    };
+
+    const place = (x, y, angle) => {
+      mover.style.transform = `translate3d(${(x - cardW / 2).toFixed(2)}px, ${(y - cardH / 2).toFixed(2)}px, 0) rotate(${angle.toFixed(4)}rad)`;
+    };
+
+    const worldAttach = () => {
+      const cos = Math.cos(box.angle);
+      const sin = Math.sin(box.angle);
+      return {
+        x: box.position.x + attachLocal.x * cos - attachLocal.y * sin,
+        y: box.position.y + attachLocal.x * sin + attachLocal.y * cos,
+      };
+    };
+
+    if (reduceMotion || !matterReady || !window.Matter) {
+      place(dropX, catchY, 0);
+      setStrand(scStrandPath(ax, ay, dropX + attachLocal.x, catchY + attachLocal.y, true));
+      frontWeb.style.opacity = '1';
+      return;
+    }
+
+    const Matter = window.Matter;
+    const engine = Matter.Engine.create({ gravity: { x: 0, y: 1.45 } });
+    const box = Matter.Bodies.rectangle(dropX, -cardH, cardW, cardH, {
+      frictionAir: 0.018,
+      density: 0.0022,
+      restitution: 0.2,
+    });
+    Matter.Composite.add(engine.world, box);
+
+    let phase = 'drop';
+    let shootT = 0;
+    let constraint = null;
+    let fullLen = 0;
+    let targetLen = 0;
+    let retractT = 0;
+    let last = performance.now();
+    let raf = 0;
+
+    const tick = (now) => {
+      const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+      last = now;
+
+      if (phase === 'drop') {
+        Matter.Engine.update(engine, dt * 1000);
+        setStrand('');
+        frontWeb.style.opacity = '0';
+        if (box.position.y >= catchY - 55) {
+          phase = 'shoot';
+          shootT = 0;
+        }
+      } else if (phase === 'shoot') {
+        shootT = Math.min(1, shootT + dt / 0.11);
+        Matter.Engine.update(engine, dt * 1000);
+        const w = worldAttach();
+        const tx = ax + (w.x - ax) * shootT;
+        const ty = ay + (w.y - ay) * shootT;
+        setStrand(scStrandPath(ax, ay, tx, ty, shootT >= 1));
+
+        if (shootT >= 1) {
+          phase = 'hang';
+          fullLen = Math.hypot(w.x - ax, w.y - ay);
+          targetLen = Math.max(115, fullLen * 0.84);
+          constraint = Matter.Constraint.create({
+            pointA: { x: ax, y: ay },
+            bodyB: box,
+            pointB: attachLocal,
+            length: fullLen,
+            stiffness: 0.18,
+            damping: 0.1,
+          });
+          Matter.Composite.add(engine.world, constraint);
+          Matter.Body.setVelocity(box, { x: -3.2, y: box.velocity.y * 0.35 });
+          frontWeb.style.opacity = '1';
+        }
+      } else {
+        if (retractT < 1 && constraint) {
+          retractT = Math.min(1, retractT + dt / 0.2);
+          const ease = 1 - Math.pow(1 - retractT, 3);
+          constraint.length = fullLen + (targetLen - fullLen) * ease;
+        }
+        Matter.Engine.update(engine, dt * 1000);
+        if (Math.abs(box.angle) > 0.35) {
+          Matter.Body.setAngularVelocity(box, box.angularVelocity * 0.85);
+        }
+        const w = worldAttach();
+        setStrand(scStrandPath(ax, ay, w.x, w.y, true));
+      }
+
+      place(box.position.x, box.position.y, box.angle);
+      raf = requestAnimationFrame(tick);
+    };
+
+    place(box.position.x, box.position.y, box.angle);
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      Matter.Composite.clear(engine.world, false);
+      Matter.Engine.clear(engine);
+    };
+  }, [data, matterReady]);
+
+  const l = data.lesson;
+  return ReactDOM.createPortal(
+    <div className="coming-web-backdrop" role="dialog" aria-modal="true" aria-labelledby="comingSoonTitle" onClick={onClose}>
+      <svg className="coming-web-svg" aria-hidden="true">
+        <path ref={strandOutlineRef} className="coming-web-strand-outline" />
+        <path ref={strandRef} className="coming-web-strand" />
+      </svg>
+
+      <div ref={moverRef} className="coming-web-mover" onClick={(e) => e.stopPropagation()}>
+        <div className="coming-web-card">
+          <span className="coming-web-badge" style={{ background: l.color, color: l.activeInk || '#1a1a1a' }}>
+            <span>{l.badge}</span>
+            <span>{l.name}</span>
+          </span>
+          <h2 id="comingSoonTitle">Coming Soon!</h2>
+          <p>Playful {l.name.toLowerCase()} games are on the way.</p>
+          <button type="button" className="coming-web-btn" onClick={onClose}>
+            Got it
+          </button>
+        </div>
+
+        <svg ref={frontWebRef} className="coming-web-front" viewBox="0 0 250 146" aria-hidden="true">
+          <path d={cover.spokes} className="coming-web-front-outline" />
+          <path d={cover.net} className="coming-web-front-outline" />
+          <path d={cover.spokes} className="coming-web-front-silk" />
+          <path d={cover.net} className="coming-web-front-silk" />
+        </svg>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 function App() {
   const [active, setActive] = useState('Alphabets');
   const [query, setQuery] = useState('');
@@ -3979,6 +4159,69 @@ function App() {
   const [activeGalleryIndex, setActiveGalleryIndex] = useState(0);
   const [nightMode, setNightMode] = useState(false);
   const [navToast, setNavToast] = useState('');
+  const [comingSoon, setComingSoon] = useState(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [openingLetter, setOpeningLetter] = useState(null);
+  const savingProgressRef = useRef(false);
+  const [userProfile, setUserProfile] = useState({
+    name: 'Explorer',
+    email: 'Guest mode',
+    avatar: 'https://placehold.co/120x120/FDC836/1a1a1a?text=S',
+  });
+
+  const handlePlayLetter = async (e, item) => {
+    if (!item?.href) return;
+    e?.preventDefault?.();
+    if (savingProgressRef.current) return;
+    savingProgressRef.current = true;
+    setOpeningLetter(item.letter);
+    try {
+      const [{ auth }, { recordLessonCardClick }] = await Promise.all([
+        import('./firebase.js'),
+        import('./progress-service.js'),
+      ]);
+      if (auth.currentUser) {
+        await recordLessonCardClick({
+          lesson_name: 'Alphabets',
+          letter_name: item.letter,
+          user: auth.currentUser,
+          name: userProfile?.name !== 'Explorer' ? userProfile.name : '',
+          email_id: userProfile?.email !== 'Guest mode' ? userProfile.email : '',
+        });
+      }
+    } catch (err) {
+      console.warn('Progress tracking skipped:', err);
+    } finally {
+      savingProgressRef.current = false;
+      window.location.href = item.href;
+    }
+  };
+
+  useEffect(() => {
+    let unsub = () => {};
+    import('./auth-service.js').then(({ requireAuth, watchAuth, getUserProfile }) => {
+      requireAuth('SOLO Kids Login Page (1).html').then((authedUser) => {
+        if (!authedUser) return;
+        unsub = watchAuth(async (u) => {
+          if (!u) {
+            window.location.replace('SOLO Kids Login Page (1).html');
+            return;
+          }
+          try {
+            const data = await getUserProfile(u.uid);
+            setUserProfile({
+              name: data?.user_name || u.displayName || 'Explorer',
+              email: data?.email_id || u.email || '',
+              avatar: data?.profile_img || u.photoURL || 'https://placehold.co/120x120/FDC836/1a1a1a?text=S',
+            });
+          } catch (err) {
+            console.warn('Could not load user profile:', err);
+          }
+        });
+      });
+    }).catch(() => {});
+    return () => unsub();
+  }, []);
 
   // Load Google Fonts "Fredoka" (600, 700) and "Nunito" (600, 700)
   useEffect(() => {
@@ -4097,7 +4340,7 @@ function App() {
           paint-order: stroke fill;
           text-shadow: 0 2px 0 rgba(26, 26, 26, 0.2);
         }
-        .nav-links { display: flex; gap: 56px; }
+        .nav-links { display: flex; align-items: center; gap: 56px; }
         .nav-links a {
           font-family: "Fredoka", sans-serif;
           font-weight: 600;
@@ -4107,6 +4350,132 @@ function App() {
           text-shadow: 0 1px 4px rgba(0,0,0,.35);
         }
         .nav-links a:hover { text-decoration: underline; }
+
+        /* ---------- Navbar Profile Circle & Slide-Out Drawer ---------- */
+        .profile-trigger {
+          display: inline-flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 3px;
+          border: 0;
+          background: transparent;
+          padding: 0;
+          cursor: pointer;
+          color: #fff;
+          font-family: "Fredoka", sans-serif;
+          font-weight: 600;
+          font-size: 0.78rem;
+          line-height: 1;
+          text-shadow: 0 1px 4px rgba(0,0,0,.45);
+          transition: transform 0.15s ease;
+        }
+        .profile-trigger:hover { transform: scale(1.06); }
+        .profile-trigger__ring {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          padding: 2px;
+          background: linear-gradient(135deg, #FDC836, #FF6FB5, #5E9BFF, #47D98A);
+          box-shadow: 0 3px 8px rgba(0,0,0,.28);
+          display: block;
+        }
+        .profile-trigger__ring img {
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          object-fit: cover;
+          background: #fff;
+          display: block;
+        }
+
+        .profile-drawer-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 1100;
+          background: rgba(18, 10, 36, 0.25);
+        }
+        .profile-drawer {
+          position: fixed;
+          top: 78px;
+          right: 24px;
+          z-index: 1101;
+          width: min(260px, calc(100vw - 32px));
+          background: rgba(255, 255, 255, 0.97);
+          color: #1a1a1a;
+          border-radius: 24px;
+          padding: 18px;
+          border: 3px solid #6e2a7a;
+          box-shadow: 0 8px 0 #6e2a7a, 0 18px 36px rgba(0,0,0,.24);
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          transform: translateX(calc(100% + 40px));
+          opacity: 0;
+          pointer-events: none;
+          transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+        .profile-drawer.is-open {
+          transform: translateX(0);
+          opacity: 1;
+          pointer-events: auto;
+        }
+        .profile-drawer.is-night {
+          background: #1e1b4b;
+          color: #f8fafc;
+          border-color: #fde047;
+          box-shadow: 0 8px 0 #09081c, 0 18px 36px rgba(0,0,0,.5);
+        }
+        .profile-drawer__head {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+        .profile-drawer__head img {
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          object-fit: cover;
+          border: 2px solid #9a3fa3;
+          background: #fff;
+          flex: none;
+        }
+        .profile-drawer__meta {
+          min-width: 0;
+        }
+        .profile-drawer__meta strong {
+          display: block;
+          font-family: "Fredoka", sans-serif;
+          font-size: 1.02rem;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .profile-drawer__meta span {
+          display: block;
+          font-size: 0.8rem;
+          color: #58526e;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .profile-drawer.is-night .profile-drawer__meta span { color: #cbd5e1; }
+        .profile-drawer__link {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          text-decoration: none;
+          border-radius: 999px;
+          padding: 10px 16px;
+          background: #9a3fa3;
+          color: #fff;
+          font-family: "Fredoka", sans-serif;
+          font-weight: 700;
+          font-size: 0.96rem;
+          box-shadow: 0 4px 0 #6e2a7a;
+          transition: transform 0.12s ease;
+        }
+        .profile-drawer__link:hover { transform: translateY(-1px); }
 
         /* ---------- Pull Cord Lamp Switch (Docked Under Search Bar) ---------- */
         .content-top-bar {
@@ -4440,6 +4809,125 @@ function App() {
           box-shadow: 0 8px 20px rgba(0,0,0,0.22);
         }
 
+        /* ---------- Spider-Web Catch "Coming Soon" Popup ---------- */
+        .coming-web-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 1200;
+          background: rgba(18, 10, 36, 0.22);
+        }
+        .coming-web-svg {
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          z-index: 4;
+        }
+        .coming-web-strand-outline {
+          fill: none;
+          stroke: rgba(20, 12, 36, 0.45);
+          stroke-width: 5.5;
+          stroke-linecap: round;
+        }
+        .coming-web-strand {
+          fill: none;
+          stroke: rgba(255, 255, 255, 0.96);
+          stroke-width: 3;
+          stroke-linecap: round;
+        }
+        .coming-web-mover {
+          position: fixed;
+          left: 0;
+          top: 0;
+          z-index: 2;
+          width: min(250px, calc(100vw - 32px));
+          transform-origin: center center;
+          will-change: transform;
+        }
+        .coming-web-card {
+          position: relative;
+          z-index: 2;
+          width: 100%;
+          background: #ffffff;
+          color: #1a1a1a;
+          border-radius: 22px;
+          padding: 16px 18px 14px;
+          text-align: center;
+          border: 3px solid #6e2a7a;
+          box-shadow: 0 8px 0 #6e2a7a, 0 16px 32px rgba(15, 8, 32, 0.28);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 7px;
+        }
+        .coming-web-front {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+          pointer-events: none;
+          z-index: 3;
+          opacity: 0;
+          transition: opacity 0.14s ease;
+        }
+        .coming-web-front-outline {
+          fill: none;
+          stroke: rgba(20, 12, 36, 0.35);
+          stroke-width: 3.4;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .coming-web-front-silk {
+          fill: none;
+          stroke: rgba(255, 255, 255, 0.92);
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .coming-web-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 4px 12px;
+          border-radius: 999px;
+          font-family: "Fredoka", sans-serif;
+          font-weight: 700;
+          font-size: 0.82rem;
+          box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+        }
+        .coming-web-card h2 {
+          margin: 2px 0 0;
+          font-family: "Fredoka", sans-serif;
+          font-weight: 700;
+          font-size: 1.45rem;
+          line-height: 1.05;
+        }
+        .coming-web-card p {
+          margin: 0;
+          font-size: 0.84rem;
+          font-weight: 700;
+          line-height: 1.35;
+          color: #4b5563;
+        }
+        .coming-web-btn {
+          margin-top: 4px;
+          border: 0;
+          border-radius: 999px;
+          padding: 7px 18px;
+          background: #9a3fa3;
+          color: #fff;
+          font-family: "Fredoka", sans-serif;
+          font-weight: 700;
+          font-size: 0.88rem;
+          cursor: pointer;
+          box-shadow: 0 4px 0 #6e2a7a;
+          transition: transform 0.12s ease;
+        }
+        .coming-web-btn:hover { transform: translateY(-2px); }
+        .coming-web-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #6e2a7a; }
+
         /* ---------- CircularGallery & Alphabet View (Screen 3) ---------- */
         .alphabet-view {
           flex: 1;
@@ -4480,6 +4968,37 @@ function App() {
         .back-pill-btn:active {
           transform: translateY(2px);
           box-shadow: 0 3px 0 rgba(110, 42, 122, 0.25);
+        }
+        @keyframes soloSpin {
+          to { transform: rotate(360deg); }
+        }
+        .solo-spinner {
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          border: 3px solid rgba(26, 26, 26, 0.22);
+          border-top-color: #1a1a1a;
+          animation: soloSpin 0.7s linear infinite;
+          flex-shrink: 0;
+        }
+        .solo-loading-pill {
+          position: fixed;
+          left: 50%;
+          bottom: 26px;
+          transform: translateX(-50%);
+          z-index: 60;
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          padding: 10px 20px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.96);
+          color: #1a1a1a;
+          font-family: "Fredoka", sans-serif;
+          font-weight: 700;
+          font-size: 0.98rem;
+          box-shadow: 0 8px 24px rgba(26, 26, 26, 0.2);
+          border: 2px solid #FDC836;
         }
         .alphabet-status-pill {
           display: inline-flex;
@@ -4781,8 +5300,46 @@ function App() {
               <a href="index.html">Home</a>
               <a href="index.html#contact">Contact</a>
               <a href="index.html#about">About</a>
+              <button
+                type="button"
+                className="profile-trigger"
+                aria-label="Open profile menu"
+                aria-expanded={profileOpen}
+                onClick={() => setProfileOpen((v) => !v)}
+              >
+                <span className="profile-trigger__ring">
+                  <img src={userProfile.avatar} alt="" />
+                </span>
+                <span>Profile</span>
+              </button>
             </nav>
           </header>
+
+          {ReactDOM.createPortal(
+            <>
+              {profileOpen && (
+                <div
+                  className="profile-drawer-backdrop"
+                  onClick={() => setProfileOpen(false)}
+                  aria-hidden="true"
+                />
+              )}
+              <aside className={`profile-drawer${profileOpen ? ' is-open' : ''}${nightMode ? ' is-night' : ''}`} aria-label="Profile menu">
+                <div className="profile-drawer__head">
+                  <img src={userProfile.avatar} alt="" />
+                  <div className="profile-drawer__meta">
+                    <strong>{userProfile.name}</strong>
+                    <span>{userProfile.email}</span>
+                  </div>
+                </div>
+                <a className="profile-drawer__link" href="SOLO%20Kids%20Profile%20Page.html">
+                  <span>Go to Profile</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </aside>
+            </>,
+            document.body
+          )}
 
         {viewMode === 'lessons' ? (
           <main className="layout">
@@ -4872,7 +5429,7 @@ function App() {
                 <TiltedCard
                   className="az-card"
                   altText="Colorful letter blocks A, B and C"
-                  captionText="Open the alphabet"
+                  captionText={active === 'Alphabets' ? 'Open the alphabet' : 'Coming soon!'}
                   containerWidth={230}
                   containerHeight={270}
                   imageWidth={210}
@@ -4882,9 +5439,18 @@ function App() {
                   scaleOnHover={1.06}
                   glare={0.4}
                   shadow={0.35}
-                  onClick={() => {
-                    setActiveGalleryIndex(0);
-                    setViewMode('alphabet');
+                  onClick={(e) => {
+                    if (active === 'Alphabets') {
+                      setActiveGalleryIndex(0);
+                      setViewMode('alphabet');
+                    } else {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      setComingSoon({
+                        lesson: currentLesson,
+                        ax: r.right,
+                        ay: r.top + r.height / 2,
+                      });
+                    }
                   }}
                 >
                   <TiltedCardLayer depth={0} className="az-card__scrim" />
@@ -4935,10 +5501,27 @@ function App() {
                   <a
                     className="back-pill-btn"
                     href={currentGalleryItem.href}
-                    style={{ textDecoration: 'none', background: '#FDC836', color: '#1a1a1a' }}
+                    onClick={(e) => handlePlayLetter(e, currentGalleryItem)}
+                    aria-busy={Boolean(openingLetter)}
+                    style={{
+                      textDecoration: 'none',
+                      background: '#FDC836',
+                      color: '#1a1a1a',
+                      opacity: openingLetter ? 0.9 : 1,
+                      pointerEvents: openingLetter ? 'none' : 'auto',
+                    }}
                   >
-                    <span>Play Letter {currentGalleryItem.letter} Quiz</span>
-                    <span aria-hidden="true">→</span>
+                    {openingLetter ? (
+                      <>
+                        <span className="solo-spinner" aria-hidden="true" />
+                        <span>Opening Letter {openingLetter}…</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Play Letter {currentGalleryItem.letter} Quiz</span>
+                        <span aria-hidden="true">→</span>
+                      </>
+                    )}
                   </a>
                 </div>
               </div>
@@ -4953,6 +5536,7 @@ function App() {
                   onItemClick={(item, index) => {
                     setActiveGalleryIndex(index);
                   }}
+                  onCardNavigate={(item) => handlePlayLetter(null, item)}
                   onActiveChange={(index) => {
                     setActiveGalleryIndex(index);
                   }}
@@ -4975,6 +5559,13 @@ function App() {
           </SwarmCursor>
         )}
 
+          {openingLetter && (
+            <div className="solo-loading-pill" role="status" aria-live="polite">
+              <span className="solo-spinner" aria-hidden="true" />
+              <span>Opening Letter {openingLetter}…</span>
+            </div>
+          )}
+          {comingSoon && <ComingSoonWebPopup data={comingSoon} onClose={() => setComingSoon(null)} />}
           {navToast && <div className="solo-toast">{navToast}</div>}
         </div>
       </SpiderCursor>
