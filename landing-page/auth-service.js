@@ -204,5 +204,7 @@ export async function requireAuth(loginPath = "SOLO Kids Login Page (1).html") {
     window.location.replace(loginPath);
     return null;
   }
+  const gateStyle = document.getElementById("auth-gate-hide");
+  if (gateStyle) gateStyle.remove();
   return auth.currentUser;
 }
