@@ -197,11 +197,18 @@
     }
 
     /* ---------- Form Controls ---------- */
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
     .field {
       display: flex;
       flex-direction: column;
       gap: 6px;
       margin-bottom: 16px;
+      min-width: 0;
     }
 
     .field label {
@@ -215,6 +222,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+      width: 100%;
       background: var(--surface-muted);
       border: 2px solid var(--border);
       border-radius: var(--radius-control);
@@ -424,6 +433,10 @@
       .card {
         padding: 22px 18px 20px;
       }
+      .field-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
     }
 
     /* ---------- Respect Reduced Motion Preferences ---------- */
@@ -462,16 +475,16 @@
       </div>
 
       <div class="card-header">
-        <h1 id="login-heading">Parent portal</h1>
+        <h1 id="login-heading">Log in</h1>
         <p id="login-subtitle">Manage lessons, streaks, and kid profiles.</p>
       </div>
 
       <!-- Parent Form -->
       <form id="parent-form" novalidate>
         <div class="field">
-          <label for="parent-email">Parent email</label>
+          <label for="parent-email">Email</label>
           <div class="input-wrap">
-            <input id="parent-email" type="email" placeholder="parent@solokids.com" autocomplete="email" />
+            <input id="parent-email" type="email" placeholder="Enter email" autocomplete="email" />
           </div>
         </div>
 
@@ -503,14 +516,14 @@
         <div class="field">
           <label for="signup-name">Name</label>
           <div class="input-wrap">
-            <input id="signup-name" type="text" placeholder="Maya Lin" autocomplete="name" />
+            <input id="signup-name" type="text" placeholder="Enter your name" autocomplete="name" />
           </div>
         </div>
 
         <div class="field">
           <label for="signup-email">Email</label>
           <div class="input-wrap">
-            <input id="signup-email" type="email" placeholder="parent@solokids.com" autocomplete="email" />
+            <input id="signup-email" type="email" placeholder="Enter your email" autocomplete="email" />
           </div>
         </div>
 
@@ -525,7 +538,7 @@
         <div class="field">
           <label for="signup-phone">Phone number <span style="font-weight:500;color:var(--ink-muted)">(optional)</span></label>
           <div class="input-wrap">
-            <input id="signup-phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" />
+            <input id="signup-phone" type="tel" placeholder="Enter phone number" autocomplete="tel" />
           </div>
         </div>
 
@@ -533,13 +546,13 @@
           <div class="field">
             <label for="signup-city">City <span style="font-weight:500;color:var(--ink-muted)">(optional)</span></label>
             <div class="input-wrap">
-              <input id="signup-city" type="text" placeholder="Chennai" autocomplete="address-level2" />
+              <input id="signup-city" type="text" placeholder="Enter city" autocomplete="address-level2" />
             </div>
           </div>
           <div class="field">
             <label for="signup-country">Country <span style="font-weight:500;color:var(--ink-muted)">(optional)</span></label>
             <div class="input-wrap">
-              <input id="signup-country" type="text" placeholder="India" autocomplete="country-name" />
+              <input id="signup-country" type="text" placeholder="Enter country" autocomplete="country-name" />
             </div>
           </div>
         </div>
@@ -605,9 +618,9 @@
       loginFooter.hidden = isSignup;
       signupForm.hidden = !isSignup;
       signupFooter.hidden = !isSignup;
-      heading.textContent = isSignup ? 'Create account' : 'Parent portal';
+      heading.textContent = isSignup ? 'Create account' : 'Log in';
       subtitle.textContent = isSignup
-        ? 'Set up your parent account to get started.'
+        ? 'Set up your account to get started.'
         : 'Manage lessons, streaks, and kid profiles.';
       clearStatus();
     };
