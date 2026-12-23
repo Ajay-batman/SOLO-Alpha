@@ -808,7 +808,7 @@
           const res = provider === 'google' ? await signInWithGoogle() : await signInWithApple();
           if (res.isNewUser) {
             showStatus('Account created! Opening profile setup...', 'is-success');
-            setTimeout(() => { window.location.href = 'SOLO%20Kids%20Profile%20Page.html#edit'; }, 400);
+            setTimeout(() => { window.location.href = 'profile.html#edit'; }, 400);
           } else {
             showStatus(`Welcome back, ${res.profile?.user_name || 'Explorer'}!`, 'is-success');
             setTimeout(() => { window.location.href = 'lessons.html'; }, 450);

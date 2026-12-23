@@ -4205,11 +4205,11 @@ function App() {
   useEffect(() => {
     let unsub = () => {};
     import('./auth-service.js').then(({ requireAuth, watchAuth, getUserProfile }) => {
-      requireAuth('SOLO Kids Login Page (1).html').then((authedUser) => {
+      requireAuth('login.html').then((authedUser) => {
         if (!authedUser) return;
         unsub = watchAuth(async (u) => {
           if (!u) {
-            window.location.replace('SOLO Kids Login Page (1).html');
+            window.location.replace('login.html');
             return;
           }
           try {
@@ -5337,7 +5337,7 @@ function App() {
                     <span>{userProfile.email}</span>
                   </div>
                 </div>
-                <a className="profile-drawer__link" href="SOLO%20Kids%20Profile%20Page.html">
+                <a className="profile-drawer__link" href="profile.html">
                   <span>Go to Profile</span>
                   <span aria-hidden="true">→</span>
                 </a>

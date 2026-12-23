@@ -1304,7 +1304,7 @@
       try {
         localStorage.removeItem(STORAGE_KEY);
       } catch (err) {}
-      window.location.href = 'SOLO Kids Login Page (1).html';
+      window.location.href = 'login.html';
     });
 
     document.getElementById('open-edit-btn').addEventListener('click', openEdit);
@@ -1383,11 +1383,11 @@
     if (window.location.hash === '#edit') openEdit();
 
     profileView.classList.add('is-loading');
-    requireAuth('SOLO Kids Login Page (1).html').then((authedUser) => {
+    requireAuth('login.html').then((authedUser) => {
       if (!authedUser) return;
       watchAuth(async (user) => {
         if (!user) {
-          window.location.replace('SOLO Kids Login Page (1).html');
+          window.location.replace('login.html');
           return;
         }
         currentUid = user.uid;

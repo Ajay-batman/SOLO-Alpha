@@ -197,7 +197,7 @@ export async function updateUserProfile(uid, { user_name, email_id, phone_no = 0
 /**
  * Ensure a Firebase Auth user is signed in; otherwise redirect to the login page.
  */
-export async function requireAuth(loginPath = "SOLO Kids Login Page (1).html") {
+export async function requireAuth(loginPath = "login.html") {
   if (typeof auth.authStateReady === "function") {
     await auth.authStateReady();
   }

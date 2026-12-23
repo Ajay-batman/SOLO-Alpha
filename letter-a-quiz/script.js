@@ -394,10 +394,10 @@ async function initQuiz(){
   showQuizSkeleton();
   try {
     const { requireAuth } = await import('../landing-page/auth-service.js');
-    const authedUser = await requireAuth('../landing-page/SOLO Kids Login Page (1).html');
+    const authedUser = await requireAuth('../landing-page/login.html');
     if (!authedUser) return;
   } catch (err) {
-    window.location.replace('../landing-page/SOLO Kids Login Page (1).html');
+    window.location.replace('../landing-page/login.html');
     return;
   }
   try {
